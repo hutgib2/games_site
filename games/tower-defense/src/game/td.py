@@ -39,26 +39,26 @@ class TowerDefense():
     def spawn_tower(self, pos):
         Tower(pos, WINDOW_WIDTH / 4, 1, 0, 16, self.tower_sprites)
         
-    def move_enemies(self):
-        # replace the indexing into a dict, with accessing the class attributes
-        for enemy in self.enemy_sprites:
-            if enemy.target >= len(WAY_POINTS):
-                self.lives -= 1
-                self.money += 1
-                if self.lives <= 0:
-                    self.running = False
-                enemy.kill()
-                continue
-            tx = WAY_POINTS[enemy.target][0]
-            ty = WAY_POINTS[enemy.target][1]
-            dx = tx - enemy.pos[0]
-            dy = ty - enemy.pos[1]
-            dist = math.hypot(dx, dy)
-            if dist < enemy.speed:
-                enemy.target += 1
-            else:
-                enemy.pos[0] += (dx / dist) * enemy.speed
-                enemy.pos[1] += (dy / dist) * enemy.speed
+    # def move_enemies(self):
+    #     # replace the indexing into a dict, with accessing the class attributes
+    #     for enemy in self.enemy_sprites:
+    #         if enemy.target >= len(WAY_POINTS):
+    #             self.lives -= 1
+    #             self.money += 1
+    #             if self.lives <= 0:
+    #                 self.running = False
+    #             enemy.kill()
+    #             continue
+    #         tx = WAY_POINTS[enemy.target][0]
+    #         ty = WAY_POINTS[enemy.target][1]
+    #         dx = tx - enemy.pos[0]
+    #         dy = ty - enemy.pos[1]
+    #         dist = math.hypot(dx, dy)
+    #         if dist < enemy.speed:
+    #             enemy.target += 1
+    #         else:
+    #             enemy.pos[0] += (dx / dist) * enemy.speed
+    #             enemy.pos[1] += (dy / dist) * enemy.speed
 
     def draw_build_phase(self):
         if self.building:
@@ -73,10 +73,9 @@ class TowerDefense():
         furthest_dist = -1
         for enemy in self.enemy_sprites:
             dist = math.hypot(enemy.pos[0] - tower.pos[0], enemy.pos[1] - tower.pos[1])
-            if dist < tower.range:
-                if enemy.target > furthest_dist:
-                    furthest = enemy
-                    furthest_dist = enemy.target
+            if dist < tower.range and enemy.target > furthest_dist:
+                furthest = enemy
+                furthest_dist = enemy.target
         return furthest
 
     def fire(self, tower, target):

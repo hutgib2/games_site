@@ -22,6 +22,7 @@ class Enemy(pygame.sprite.Sprite):
         self.frame_index = self.frame_index + self.animation_speed * dt
         self.image = self.frames[int(self.frame_index) % len(self.frames)]
 
+    # TODO: add dt to decouple frame rate
     def move(self):
         # if self.target >= len(WAY_POINTS):
         #     self.lives -= 1
@@ -30,16 +31,15 @@ class Enemy(pygame.sprite.Sprite):
             #     self.running = False
             # self.kill()
             # return
-        tx = WAY_POINTS[self.target][0]
-        ty = WAY_POINTS[self.target][1]
-        dx = tx - self.pos[0]
-        dy = ty - self.pos[1]
+        dx = WAY_POINTS[self.target][0] - self.pos[0]
+        dy = WAY_POINTS[self.target][1] - self.pos[1]
         dist = math.hypot(dx, dy)
         if dist < self.speed:
             self.target += 1
         else:
             self.pos[0] += (dx / dist) * self.speed
             self.pos[1] += (dy / dist) * self.speed
+        self.rect.center = self.pos
 
     def update(self, dt):
         self.move()
