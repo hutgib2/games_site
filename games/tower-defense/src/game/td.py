@@ -1,15 +1,15 @@
 import math
 from game.settings import *
-from game.enemy import Enemy
+from game.enemy import Enemy, Green
+from game.surfs import ENEMY_FRAMES
 from game.tower import Tower
 from game.bullet import Bullet
 from utils.timer import Timer
 from utils.async_clock import AsyncClock
 
 # HOMEWORK
-# choose a theme for the game
+# choose a theme for the game (black and white theme maybe?)
 # find images for enemies, towers, bg image, map
-
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game
@@ -33,22 +33,8 @@ class TowerDefense():
         self.building = True
         self.wave_complete = False
 
-        self.way_points = [
-            (0, WINDOW_HEIGHT / 1.1),
-            (WINDOW_WIDTH / 1.1, WINDOW_HEIGHT / 1.1),
-            (WINDOW_WIDTH / 1.1, WINDOW_HEIGHT / 1.35),
-            (WINDOW_WIDTH / 7, WINDOW_HEIGHT / 1.35),
-            (WINDOW_WIDTH / 7, WINDOW_HEIGHT / 2),
-            (WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2),
-            (WINDOW_WIDTH / 2, WINDOW_HEIGHT / 3),
-            (WINDOW_WIDTH / 2.5, WINDOW_HEIGHT / 3),
-            (WINDOW_WIDTH / 2.5, WINDOW_HEIGHT / 10),
-            (WINDOW_WIDTH / 2, WINDOW_HEIGHT / 10),
-            (WINDOW_WIDTH / 2, 0)
-        ]
-
     def spawn_enemy(self):
-        Enemy([self.way_points[0][0], self.way_points[0][1]], self.current_wave*2, self.enemy_sprites)
+        Green([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
 
     def spawn_tower(self, pos):
         Tower(pos, WINDOW_WIDTH / 4, 1, 0, 16, self.tower_sprites)
@@ -56,15 +42,15 @@ class TowerDefense():
     def move_enemies(self):
         # replace the indexing into a dict, with accessing the class attributes
         for enemy in self.enemy_sprites:
-            if enemy.target >= len(self.way_points):
+            if enemy.target >= len(WAY_POINTS):
                 self.lives -= 1
                 self.money += 1
                 if self.lives <= 0:
                     self.running = False
                 enemy.kill()
                 continue
-            tx = self.way_points[enemy.target][0]
-            ty = self.way_points[enemy.target][1]
+            tx = WAY_POINTS[enemy.target][0]
+            ty = WAY_POINTS[enemy.target][1]
             dx = tx - enemy.pos[0]
             dy = ty - enemy.pos[1]
             dist = math.hypot(dx, dy)
@@ -137,19 +123,19 @@ class TowerDefense():
         screen.blit(font.render(f"current wave: {self.current_wave}", True, (255,255,255)), (16, 256))
         screen.blit(font.render(f"lives: {self.lives}", True, (255,255,255)), (16, 136))
 
-    def draw_game(self):
+    def draw_game(self, dt):
         screen.fill((0, 0, 0))
         self.draw_map()
-        self.enemy_sprites.update()
         self.tower_sprites.update()
         self.draw_bullets()
         self.draw_display()
         self.draw_build_phase()
+        self.enemy_sprites.update(dt)
         pygame.display.update()
 
     def draw_map(self):
-        for i in range(len(self.way_points)-1):
-            pygame.draw.line(screen, (0, 255, 255), self.way_points[i], self.way_points[i+1], 64)
+        for i in range(len(WAY_POINTS)-1):
+            pygame.draw.line(screen, (0, 255, 255), WAY_POINTS[i], WAY_POINTS[i+1], 64)
 
     def start_wave(self):
         self.spawn_timer = Timer(250, self.spawn_enemy, repeat=self.current_wave * 5, autostart=True)
@@ -169,13 +155,13 @@ class TowerDefense():
                     self.money -= self.cost
                     self.cost += 10
 
-    def run(self):
+    async def run(self):
         while self.running:
-            self.clock.tick()
+            dt = await self.clock.tick() / 1000
             self.handle_events()         
-            self.move_enemies()
+            # self.move_enemies()
             self.update_towers()
-            self.update_bullets()
+            self.update_bullets()  
             if self.spawn_timer:
                 self.spawn_timer.update()
             if len(self.enemy_sprites) == 0 and not self.wave_complete:
@@ -183,4 +169,4 @@ class TowerDefense():
                 self.wave_complete = True
                 self.building = True
             
-            self.draw_game()
+            self.draw_game(dt)
