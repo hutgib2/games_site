@@ -1,7 +1,6 @@
 import math
 from game.settings import *
-from game.enemy import Enemy, Green, Orange, Blue
-from game.surfs import ENEMY_FRAMES
+from game.enemy import Green, Orange, Blue
 from game.tower import Tower
 from game.bullet import Bullet
 from utils.timer import Timer

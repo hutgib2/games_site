@@ -1,9 +1,8 @@
-from utils.file_importer import load_images, load_image_states, load_image, scale_image
+from utils.file_importer import load_images, load_images_named, load_image_states
 from game.settings import *
-from os.path import join
+# from rich.pretty import pprint
 
-ENEMY_FRAMES = {
-    'green': load_images("assets", "images", "enemies", "green", scale=4),
-    'orange': load_images("assets", "images", "enemies", "orange", scale=4),
-    'blue': load_images("assets", "images", "enemies", "blue", scale=4)
-}
+ENEMY_FRAMES = load_image_states("assets", "images", "enemies", scale=4)
+
+TOWER_SURFS = load_images_named('assets', 'images', 'towers', scale=1)
+# pprint(ENEMY_FRAMES)
