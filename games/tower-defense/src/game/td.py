@@ -1,6 +1,6 @@
 import math
 from game.settings import *
-from game.enemy import Enemy, Green
+from game.enemy import Enemy, Green, Orange, Blue
 from game.surfs import ENEMY_FRAMES
 from game.tower import Tower
 from game.bullet import Bullet
@@ -33,32 +33,23 @@ class TowerDefense():
         self.building = True
         self.wave_complete = False
 
+    def check_enemies_reached_end(self):
+        for enemy in self.enemy_sprites:
+            if enemy.reached_end:
+                self.lives -= 1
+                self.money += 1
+                if self.lives <= 0:
+                    self.running = False
+                enemy.kill()
+                return
+
     def spawn_enemy(self):
         Green([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
+        Orange([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
+        Blue([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
 
     def spawn_tower(self, pos):
         Tower(pos, WINDOW_WIDTH / 4, 1, 0, 16, self.tower_sprites)
-        
-    # def move_enemies(self):
-    #     # replace the indexing into a dict, with accessing the class attributes
-    #     for enemy in self.enemy_sprites:
-    #         if enemy.target >= len(WAY_POINTS):
-    #             self.lives -= 1
-    #             self.money += 1
-    #             if self.lives <= 0:
-    #                 self.running = False
-    #             enemy.kill()
-    #             continue
-    #         tx = WAY_POINTS[enemy.target][0]
-    #         ty = WAY_POINTS[enemy.target][1]
-    #         dx = tx - enemy.pos[0]
-    #         dy = ty - enemy.pos[1]
-    #         dist = math.hypot(dx, dy)
-    #         if dist < enemy.speed:
-    #             enemy.target += 1
-    #         else:
-    #             enemy.pos[0] += (dx / dist) * enemy.speed
-    #             enemy.pos[1] += (dy / dist) * enemy.speed
 
     def draw_build_phase(self):
         if self.building:
@@ -137,7 +128,7 @@ class TowerDefense():
             pygame.draw.line(screen, (0, 255, 255), WAY_POINTS[i], WAY_POINTS[i+1], 64)
 
     def start_wave(self):
-        self.spawn_timer = Timer(250, self.spawn_enemy, repeat=self.current_wave * 5, autostart=True)
+        self.spawn_timer = Timer(1000, self.spawn_enemy, repeat=self.current_wave * 5, autostart=True)
 
     def handle_events(self):
         for event in pygame.event.get():

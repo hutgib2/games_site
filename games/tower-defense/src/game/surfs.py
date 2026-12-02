@@ -3,5 +3,7 @@ from game.settings import *
 from os.path import join
 
 ENEMY_FRAMES = {
-    'green': load_images("assets", "images", "enemies", "green", scale=1)
+    'green': load_images("assets", "images", "enemies", "green", scale=4),
+    'orange': load_images("assets", "images", "enemies", "orange", scale=4),
+    'blue': load_images("assets", "images", "enemies", "blue", scale=4)
 }
