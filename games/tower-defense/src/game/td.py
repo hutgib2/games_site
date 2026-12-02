@@ -18,6 +18,8 @@ from utils.async_clock import AsyncClock
 # TODO: add different types of enemy with different stats
 # TODO: add different types of tower
 
+# Bugs:
+# TODO: fix why current wave is off by one
 class TowerDefense():
     def __init__(self):
         self.running = True
@@ -26,7 +28,7 @@ class TowerDefense():
         self.tower_sprites = pygame.sprite.Group()
         self.bullet_sprites = pygame.sprite.Group()
         self.cost = 100
-        self.spawn_timer = None
+        self.spawn_timers = []
         self.money = 100
         self.lives = 3
         self.current_wave = 0
@@ -43,13 +45,23 @@ class TowerDefense():
                 enemy.kill()
                 return
 
-    def spawn_enemy(self):
-        Green([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
-        Orange([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
-        Blue([WAY_POINTS[0][0], WAY_POINTS[0][1]], self.enemy_sprites)
+    def spawn_enemy(self, color):
+        if color == 'green':
+            Green(self.enemy_sprites)
+        elif color == 'orange':
+            Orange(self.enemy_sprites)
+        elif color == 'blue':
+            Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
         Tower(pos, WINDOW_WIDTH / 4, 1, 0, 16, self.tower_sprites)
+
+    def start_wave(self):
+        self.spawn_timers = []
+        for color in ['green', 'blue', 'orange']:
+            if self.current_wave >= START_ROUND[color]:
+                spawn_count = (self.current_wave-START_ROUND[color]) * 5
+                self.spawn_timers.append(Timer(1000, lambda c=color: self.spawn_enemy(c), repeat=spawn_count, autostart=True))
 
     def draw_build_phase(self):
         if self.building:
@@ -127,9 +139,6 @@ class TowerDefense():
         for i in range(len(WAY_POINTS)-1):
             pygame.draw.line(screen, (0, 255, 255), WAY_POINTS[i], WAY_POINTS[i+1], 64)
 
-    def start_wave(self):
-        self.spawn_timer = Timer(1000, self.spawn_enemy, repeat=self.current_wave * 5, autostart=True)
-
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -151,9 +160,10 @@ class TowerDefense():
             self.handle_events()         
             # self.move_enemies()
             self.update_towers()
-            self.update_bullets()  
-            if self.spawn_timer:
-                self.spawn_timer.update()
+            self.update_bullets()
+            self.check_enemies_reached_end()
+            for spawn_timer in self.spawn_timers:
+                spawn_timer.update()
             if len(self.enemy_sprites) == 0 and not self.wave_complete:
                 self.current_wave += 1
                 self.wave_complete = True
