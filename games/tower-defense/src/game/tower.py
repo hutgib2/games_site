@@ -1,4 +1,5 @@
 import math
+from utils.timer import Timer
 from game.settings import *
 from game.surfs import TOWER_SURFS
 from game.bullet import Bullet
@@ -8,25 +9,17 @@ from game.bullet import Bullet
 # TODO: make towers rotate to face shoot direction
 # TODO: create a menu showing the price of a tower to build and upgrade
 
-
-# TODO: move shoot code into this class from td.py
-# Task: Move shoot code into this class
-# copy over the code for shooting from td.py
-# add any missing vars from td via the args
-# rename any to match local context
-
 class Tower(pygame.sprite.Sprite):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(groups)
         self.pos = pos
         self.enemy_sprites = enemy_sprites
         self.bullet_sprites = bullet_sprites
-        self.range = WINDOW_WIDTH / 4
-        self.damage = 1
-        self.cooldown = 0
-        self.fire_rate = 16
-        self.image = TOWER_SURFS['mg']
-        self.rect = self.image.get_frect(center = self.pos)
+        self.range = None
+        self.damage = None
+        self.image = None
+        # self.shoot_cooldown = None
+        # self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=True, autostart=True)
         self.radius_color = (100, 100, 100)
 
     def get_target(self):
@@ -39,28 +32,49 @@ class Tower(pygame.sprite.Sprite):
                 furthest_dist = enemy.target
         return furthest
     
-    def fire(self, target):
+    def fire(self):
+        target = self.get_target()
+        if not target:
+            return
         dx = target.pos[0] - self.pos[0]
         dy = target.pos[1] - self.pos[1]
         dist = math.hypot(dx, dy)
         Bullet([self.pos[0], self.pos[1]], [dx / dist, dy / dist], 16, self.damage, self.bullet_sprites)
-        self.cooldown = self.fire_rate
 
     def update(self):
         screen.blit(self.image, self.rect)
         pygame.draw.circle(screen, self.radius_color, (self.pos[0], self.pos[1]), self.range, 2)
-        if self.cooldown > 0:
-            self.cooldown -= 1
-            return
-        target = self.get_target()
-        if target:
-            self.fire(target)
+        self.shoot_timer.update()
 
+class Machinegun_base(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 8
+        self.damage = 1
+        self.type = 'base'
+        self.image = TOWER_SURFS['mg']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 500
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
 
-# class Mg(Tower):
-#     def __init__(self, groups):
-#         super().__init__(groups)
-#         self.range = 64
-#         self.damage = 1
-#         self.cooldown = 0.2
-#         self.fire_rate = 
+class Machinegun_mid(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 6
+        self.damage = 2
+        self.type = 'mid'
+        self.image = TOWER_SURFS['mg2']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 250
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Machinegun_max(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 4
+        self.damage = 3
+        self.type = 'max'
+        self.image = TOWER_SURFS['mg3']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 125
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)

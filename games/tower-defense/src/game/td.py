@@ -1,7 +1,7 @@
 import math
 from game.settings import *
 from game.enemy import Green, Orange, Blue
-from game.tower import Tower
+from game.tower import Tower, Machinegun_base
 from game.bullet import Bullet
 from utils.timer import Timer
 from utils.async_clock import AsyncClock
@@ -54,7 +54,7 @@ class TowerDefense():
             Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
-        Tower(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
+        Machinegun_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
         self.spawn_timers = []
@@ -70,32 +70,6 @@ class TowerDefense():
             pygame.draw.rect(screen, (0, 80, 180), (text_pos[0] - WINDOW_WIDTH / 100, text_pos[1], WINDOW_WIDTH / 4, WINDOW_HEIGHT / 12))
             screen.blit(font.render('start wave', True, (255, 255, 255)), (text_pos[0], text_pos[1]))
             screen.blit(font.render(f'place tower: ${self.cost}', True, (255, 220, 0)), (33*WINDOW_WIDTH / 55, WINDOW_HEIGHT / 8))
-
-    # def get_target(self, tower):
-    #     furthest = None
-    #     furthest_dist = -1
-    #     for enemy in self.enemy_sprites:
-    #         dist = math.hypot(enemy.pos[0] - tower.pos[0], enemy.pos[1] - tower.pos[1])
-    #         if dist < tower.range and enemy.target > furthest_dist:
-    #             furthest = enemy
-    #             furthest_dist = enemy.target
-    #     return furthest
-
-    # def fire(self, tower, target):
-    #     dx = target.pos[0] - tower.pos[0]
-    #     dy = target.pos[1] - tower.pos[1]
-    #     dist = math.hypot(dx, dy)
-    #     Bullet([tower.pos[0], tower.pos[1]], [dx / dist, dy / dist], 16, tower.damage, self.bullet_sprites)
-    #     tower.cooldown = tower.fire_rate
-
-    # def update_towers(self):
-    #     for tower in self.tower_sprites:
-    #         if tower.cooldown > 0:
-    #             tower.cooldown -= 1
-    #             continue
-    #         target = self.get_target(tower)
-    #         if target:
-    #             self.fire(tower, target)
    
     def update_bullets(self):
         for bullet in self.bullet_sprites:
@@ -157,9 +131,7 @@ class TowerDefense():
     async def run(self):
         while self.running:
             dt = await self.clock.tick() / 1000
-            self.handle_events()         
-            # self.move_enemies()
-            # self.update_towers()
+            self.handle_events()
             self.update_bullets()
             self.check_enemies_reached_end()
             for spawn_timer in self.spawn_timers:

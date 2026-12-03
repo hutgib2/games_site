@@ -4,5 +4,5 @@ from game.settings import *
 
 ENEMY_FRAMES = load_image_states("assets", "images", "enemies", scale=4)
 
-TOWER_SURFS = load_images_named('assets', 'images', 'towers', scale=1)
+TOWER_SURFS = load_images_named('assets', 'images', 'towers', scale=0.5)
 # pprint(ENEMY_FRAMES)

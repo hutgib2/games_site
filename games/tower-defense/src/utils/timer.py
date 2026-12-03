@@ -1,7 +1,8 @@
 import pygame
+import math
 
 class Timer:
-    def __init__(self, duration, func = None, repeat = 1, autostart = False):
+    def __init__(self, duration, func = None, repeat = math.inf, autostart = False):
         self.duration = duration
         self.start_time = 0
         self.active = False
@@ -22,7 +23,7 @@ class Timer:
     def deactivate(self):
         self.active = False
         self.start_time = 0
-        if self.func_exections < self.repeat or self.repeat==None:
+        if self.func_exections < self.repeat:
             self.activate()
     
     def stop(self): # Use to temporarily pause a repeating timer
