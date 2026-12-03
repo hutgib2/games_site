@@ -78,3 +78,69 @@ class Machinegun_max(Tower):
         self.rect = self.image.get_frect(center = self.pos)
         self.shoot_cooldown = 125
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Cannon_base(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 4
+        self.damage = 2
+        self.type = 'base'
+        self.image = TOWER_SURFS['cannon']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 1500
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Cannon_mid(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 3
+        self.damage = 4
+        self.type = 'mid'
+        self.image = TOWER_SURFS['cannon2']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 1125
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Cannon_max(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 2
+        self.damage = 6
+        self.type = 'max'
+        self.image = TOWER_SURFS['cannon3']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 750
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Missilelauncher_base(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 12
+        self.damage = 3
+        self.type = 'base'
+        self.image = TOWER_SURFS['missile_launcher']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 1200
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Missilelauncher_mid(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 9
+        self.damage = 6
+        self.type = 'base'
+        self.image = TOWER_SURFS['missile_launcher2']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 700
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+class Missilelauncher_max(Tower):
+    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+        self.range = WINDOW_WIDTH / 6
+        self.damage = 9
+        self.type = 'base'
+        self.image = TOWER_SURFS['missile_launcher3']
+        self.rect = self.image.get_frect(center = self.pos)
+        self.shoot_cooldown = 400
+        self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
