@@ -1,21 +1,16 @@
 import math
 from game.settings import *
 from game.enemy import Green, Orange, Blue
-from game.tower import Tower, Machinegun_base
-from game.bullet import Bullet
+from game.tower import Machinegun_base
 from utils.timer import Timer
 from utils.async_clock import AsyncClock
 
-# HOMEWORK
-# choose a theme for the game (black and white theme maybe?)
-# find images for enemies, towers, bg image, map
-
 # TODO: reorganise the code into classes (done)
-# TODO: add images to game
+# TODO: add images to game (done)
+# TODO: add different types of enemy with different stats (done)
+# TODO: add different types of tower (done)
 # TODO: show tower pos before placing
 # TODO: redo the map design
-# TODO: add different types of enemy with different stats
-# TODO: add different types of tower
 
 # Bugs:
 # TODO: fix why current wave is off by one

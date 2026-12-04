@@ -49,7 +49,7 @@ class Green(Enemy):
         self.type = 'green'
         self.frames = ENEMY_FRAMES['green']
         self.health = 1
-        self.speed = 64
+        self.speed = 200
 
 class Orange(Enemy):
     def __init__(self, groups):
