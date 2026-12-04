@@ -1,7 +1,7 @@
 import math
 from game.settings import *
 from game.enemy import Green, Orange, Blue
-from game.tower import Machinegun_base
+from game.tower import Cannon_base
 from utils.timer import Timer
 from utils.async_clock import AsyncClock
 
@@ -14,6 +14,8 @@ from utils.async_clock import AsyncClock
 
 # Bugs:
 # TODO: fix why current wave is off by one
+# TODO: fix collision logic for bullets
+# TODO: make bullets shoot a little in front of enemy so they hit more likely
 
 class TowerDefense():
     def __init__(self):
@@ -49,7 +51,7 @@ class TowerDefense():
             Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
-        Machinegun_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
+        Cannon_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
         self.spawn_timers = []
@@ -66,28 +68,6 @@ class TowerDefense():
             screen.blit(font.render('start wave', True, (255, 255, 255)), (text_pos[0], text_pos[1]))
             screen.blit(font.render(f'place tower: ${self.cost}', True, (255, 220, 0)), (33*WINDOW_WIDTH / 55, WINDOW_HEIGHT / 8))
    
-    def update_bullets(self):
-        for bullet in self.bullet_sprites:
-            bullet.pos[0] += bullet.direction[0] * bullet.speed
-            bullet.pos[1] += bullet.direction[1] * bullet.speed
-            if bullet.pos[0] < 0 or bullet.pos[0] > WINDOW_WIDTH or bullet.pos[1] < 0 or bullet.pos[1] > WINDOW_HEIGHT:
-                bullet.kill()
-                continue
-            for enemy in self.enemy_sprites:
-                dist = math.hypot(bullet.pos[0] - enemy.pos[0], bullet.pos[1] - enemy.pos[1])
-                if dist < 32:
-                    enemy.health -= bullet.damage
-                    if bullet in self.bullet_sprites:
-                        bullet.kill()
-                    if enemy.health <= 0:
-                        enemy.kill()
-                        self.money += 1
-                    break
-            
-    def draw_bullets(self):
-        for bullet in self.bullet_sprites:
-            pygame.draw.circle(screen, (255, 220, 0), (int(bullet.pos[0]), int(bullet.pos[1])), 10)
-
     def draw_display(self):
         font = pygame.font.SysFont(None, 128)
         screen.blit(font.render(f"money: ${self.money}", True, (255,255,255)), (16, 16))
@@ -97,11 +77,12 @@ class TowerDefense():
     def draw_game(self, dt):
         screen.fill((0, 0, 0))
         self.draw_map()
-        self.tower_sprites.update()
-        self.draw_bullets()
+        # TODO: separate draw logic from state logic
         self.draw_display()
         self.draw_build_phase()
+        self.tower_sprites.update()
         self.enemy_sprites.update(dt)
+        self.bullet_sprites.update(dt)
         pygame.display.update()
 
     def draw_map(self):
@@ -127,7 +108,7 @@ class TowerDefense():
         while self.running:
             dt = await self.clock.tick() / 1000
             self.handle_events()
-            self.update_bullets()
+            # self.update_bullets()
             self.check_enemies_reached_end()
             for spawn_timer in self.spawn_timers:
                 spawn_timer.update()

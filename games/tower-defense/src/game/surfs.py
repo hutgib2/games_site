@@ -6,4 +6,5 @@ ENEMY_FRAMES = load_image_states("assets", "images", "enemies", scale=4)
 
 TOWER_SURFS = load_images_named('assets', 'images', 'towers', scale=0.5)
 TOWER_SURFS['stand'] = scale_image(TOWER_SURFS['stand'], 0.9)
-# pprint(ENEMY_FRAMES)
+
+BULLET_SURFS = load_images_named('assets', 'images', 'bullets', scale=0.5)

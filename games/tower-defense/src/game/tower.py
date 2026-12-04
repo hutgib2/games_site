@@ -2,7 +2,7 @@ from math import atan2, degrees, hypot
 from utils.timer import Timer
 from game.settings import *
 from game.surfs import TOWER_SURFS
-from game.bullet import Bullet
+from game.bullet import Mg_bullet, Cannon_bullet, Missile
 
 # TODO: create a menu showing the price of a tower to build and upgrade
 
@@ -55,7 +55,12 @@ class Tower(pygame.sprite.Sprite):
         dx = self.target.pos[0] - self.pos[0]
         dy = self.target.pos[1] - self.pos[1]
         dist = hypot(dx, dy)
-        Bullet([self.pos[0], self.pos[1]], [dx / dist, dy / dist], 16, self.damage, self.bullet_sprites)
+        direction = [dx / dist, dy / dist]
+        self.shoot(direction)
+        # Bullet([self.pos[0], self.pos[1]], [dx / dist, dy / dist], self.damage, self.bullet_sprites)
+
+    def shoot(self, direction):
+        pass
 
     def update(self):
         screen.blit(self.stand_surf, self.stand_rect)
@@ -76,6 +81,9 @@ class Machinegun_base(Tower):
         self.rect = self.image.get_frect(center = self.pos)
         self.shoot_cooldown = 500
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+    
+    def shoot(self, direction):
+        Mg_bullet([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
 
 class Machinegun_mid(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
@@ -89,6 +97,9 @@ class Machinegun_mid(Tower):
         self.shoot_cooldown = 250
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
 
+    def shoot(self, direction):
+        Mg_bullet([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
+
 class Machinegun_max(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
@@ -100,6 +111,9 @@ class Machinegun_max(Tower):
         self.rect = self.image.get_frect(center = self.pos)
         self.shoot_cooldown = 125
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+    def shoot(self, direction):
+        Mg_bullet([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
 
 class Cannon_base(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
@@ -113,6 +127,9 @@ class Cannon_base(Tower):
         self.shoot_cooldown = 1500
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
 
+    def shoot(self, direction):
+        Cannon_bullet([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
+
 class Cannon_mid(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
@@ -124,6 +141,9 @@ class Cannon_mid(Tower):
         self.rect = self.image.get_frect(center = self.pos)
         self.shoot_cooldown = 1125
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+    def shoot(self, direction):
+        Cannon_bullet([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
 
 class Cannon_max(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
@@ -137,6 +157,9 @@ class Cannon_max(Tower):
         self.shoot_cooldown = 750
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
 
+    def shoot(self, direction):
+        Cannon_bullet([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
+
 class Missilelauncher_base(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
@@ -148,6 +171,9 @@ class Missilelauncher_base(Tower):
         self.rect = self.image.get_frect(center = self.pos)
         self.shoot_cooldown = 1200
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+    def shoot(self, direction):
+        Missile([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
 
 class Missilelauncher_mid(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
@@ -161,6 +187,9 @@ class Missilelauncher_mid(Tower):
         self.shoot_cooldown = 700
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
 
+    def shoot(self, direction):
+        Missile([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
+
 class Missilelauncher_max(Tower):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
@@ -172,3 +201,6 @@ class Missilelauncher_max(Tower):
         self.rect = self.image.get_frect(center = self.pos)
         self.shoot_cooldown = 400
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, autostart=True)
+
+    def shoot(self, direction):
+        Missile([self.pos[0], self.pos[1]], direction, self.damage, self.bullet_sprites)
