@@ -18,6 +18,18 @@ class Tower(pygame.sprite.Sprite):
         self.radius_color = (100, 100, 100)
         self.shoot_timer = None
 
+    # def load_waypoints(tmx_path):
+    #     tmx = pytmx.load_pygame(tmx_path)
+    #     layer = tmx.get_layer_by_name('path')
+
+    #     # Polyline version: points are relative to the object's x/y
+    #     obj = layer[0]
+    #     return [(obj.x + px, obj.y + py) for px, py in obj.points]
+
+    #     # Points version, if you used individual markers:
+    #     # objs = sorted(layer, key=lambda o: o.properties['order'])
+    #     # return [(o.x, o.y) for o in objs]
+
     def get_direction(self):
         self.target = self.get_target()
         if not self.target:
