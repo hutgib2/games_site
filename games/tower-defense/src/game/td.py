@@ -1,7 +1,7 @@
 import math
 from game.settings import *
 from game.enemy import Green, Orange, Blue
-from game.tower import Machinegun_base
+from game.tower import Missilelauncher_base
 from utils.timer import Timer
 from utils.async_clock import AsyncClock
 
@@ -11,10 +11,15 @@ from utils.async_clock import AsyncClock
 # TODO: add different types of tower (done)
 # TODO: show tower pos before placing
 # TODO: redo the map design
+# TODO: create a menu showing the price of a tower to build and upgrade
 
 # Bugs:
 # TODO: fix why current wave is off by one
 # TODO: make bullets shoot a little in front of enemy so they hit more likely
+
+# Task: make missiles explode on contact
+# look at how we did this in VS for the mine or the flamegun
+# use that as starter code and try to make JUST the missile explode on contact
 
 class TowerDefense():
     def __init__(self):
@@ -46,7 +51,7 @@ class TowerDefense():
         for bullet, enemies in collision_sprites.items():
             for enemy in enemies:
                 enemy.health -= bullet.damage
-                bullet.bullet_impact(bullet, enemy)
+                bullet.impact()
                 if enemy.health <= 0:
                     enemy.kill()
                     self.money += 1
@@ -60,7 +65,7 @@ class TowerDefense():
             Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
-        Machinegun_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
+        Missilelauncher_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
         self.spawn_timers = []

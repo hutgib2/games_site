@@ -4,8 +4,6 @@ from game.settings import *
 from game.surfs import TOWER_SURFS
 from game.bullet import Mg_bullet, Cannon_bullet, Missile
 
-# TODO: create a menu showing the price of a tower to build and upgrade
-
 class Tower(pygame.sprite.Sprite):
     def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(groups)
@@ -57,7 +55,6 @@ class Tower(pygame.sprite.Sprite):
         dist = hypot(dx, dy)
         direction = [dx / dist, dy / dist]
         self.shoot(direction)
-        # Bullet([self.pos[0], self.pos[1]], [dx / dist, dy / dist], self.damage, self.bullet_sprites)
 
     def shoot(self, direction):
         pass

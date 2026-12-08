@@ -8,3 +8,5 @@ TOWER_SURFS = load_images_named('assets', 'images', 'towers', scale=0.5)
 TOWER_SURFS['stand'] = scale_image(TOWER_SURFS['stand'], 0.9)
 
 BULLET_SURFS = load_images_named('assets', 'images', 'bullets', scale=0.5)
+
+EXPLOSION_FRAMES = load_images('assets', 'images', 'explosion', scale=0.1)
