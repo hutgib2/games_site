@@ -1,8 +1,9 @@
 from game.settings import *
 from game.surfs import BULLET_SURFS, EXPLOSION_FRAMES
 from math import atan2, degrees
+from game.sprite import Sprite
 
-class Bullet(pygame.sprite.Sprite):
+class Bullet(Sprite):
     def __init__(self, pos, direction, damage, groups):
         super().__init__(groups)
         self.pos = pos
@@ -25,8 +26,6 @@ class Bullet(pygame.sprite.Sprite):
         self.rect = self.image.get_frect(center = self.pos)
         if self.pos[0] < 0 or self.pos[0] > WINDOW_WIDTH or self.pos[1] < 0 or self.pos[1] > WINDOW_HEIGHT:
             self.kill()
-
-        screen.blit(self.image, self.rect)
 
 class Mg_bullet(Bullet):
     def __init__(self, pos, direction, damage, groups):
@@ -57,7 +56,7 @@ class Missile(Bullet):
         Explosion(self.pos, self.damage, self.groups)
         self.kill()
 
-class Explosion(pygame.sprite.Sprite):
+class Explosion(Sprite):
     def __init__(self, pos, damage, groups):
         super().__init__(groups)
         self.frames = EXPLOSION_FRAMES
@@ -76,7 +75,6 @@ class Explosion(pygame.sprite.Sprite):
     def animate(self, dt):
         self.frame_index += self.animation_speed * dt
         self.image = self.frames[int(self.frame_index) % len(self.frames)]
-        screen.blit(self.image, self.rect)
     
     def update(self, dt):
         if pygame.time.get_ticks() - self.spawn_time >= self.lifetime:

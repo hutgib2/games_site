@@ -59,10 +59,12 @@ class Tower(pygame.sprite.Sprite):
     def shoot(self, direction):
         pass
 
-    def update(self):
+    def draw(self):
         screen.blit(self.stand_surf, self.stand_rect)
         screen.blit(self.image, self.rect)
         pygame.draw.circle(screen, self.radius_color, (self.pos[0], self.pos[1]), self.range, 2)
+
+    def update(self):
         self.get_direction()
         self.rotate()
         self.shoot_timer.update()

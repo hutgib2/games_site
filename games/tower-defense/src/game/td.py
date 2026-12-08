@@ -88,15 +88,17 @@ class TowerDefense():
         screen.blit(font.render(f"current wave: {self.current_wave}", True, (255,255,255)), (16, 256))
         screen.blit(font.render(f"lives: {self.lives}", True, (255,255,255)), (16, 136))
 
-    def draw_game(self, dt):
+    def draw_game(self):
         screen.fill((0, 0, 0))
         self.draw_map()
-        # TODO: separate draw logic from state logic
         self.draw_display()
         self.draw_build_phase()
-        self.tower_sprites.update()
-        self.enemy_sprites.update(dt)
-        self.bullet_sprites.update(dt)
+        for tower in self.tower_sprites:
+            tower.draw()
+        for enemy in self.enemy_sprites:
+            enemy.draw()
+        for bullet in self.bullet_sprites:
+            bullet.draw()
         pygame.display.update()
 
     def draw_map(self):
@@ -122,6 +124,9 @@ class TowerDefense():
         while self.running:
             dt = await self.clock.tick() / 1000
             self.handle_events()
+            self.tower_sprites.update()    
+            self.enemy_sprites.update(dt)
+            self.bullet_sprites.update(dt)
             self.bullet_collision()
             self.check_enemies_reached_end()
             for spawn_timer in self.spawn_timers:
@@ -131,4 +136,4 @@ class TowerDefense():
                 self.wave_complete = True
                 self.building = True
             
-            self.draw_game(dt)
+            self.draw_game()

@@ -1,10 +1,11 @@
 import math
 from game.settings import *
 from game.surfs import ENEMY_FRAMES
+from game.sprite import Sprite
 
 # arguments are used to define values that we might want to vary
 # OR when the value we want needs to come from the parent class
-class Enemy(pygame.sprite.Sprite):
+class Enemy(Sprite):
     def __init__(self, groups):
         super().__init__(groups)
         self.pos = [WAY_POINTS[0][0], WAY_POINTS[0][1]]
@@ -41,7 +42,6 @@ class Enemy(pygame.sprite.Sprite):
     def update(self, dt):
         self.move(dt)
         self.animate(dt)
-        screen.blit(self.image, self.rect)
 
 class Green(Enemy):
     def __init__(self, groups):
