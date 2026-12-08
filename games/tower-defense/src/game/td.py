@@ -1,7 +1,7 @@
 import math
 from game.settings import *
 from game.enemy import Green, Orange, Blue
-from game.tower import Cannon_base
+from game.tower import Machinegun_base
 from utils.timer import Timer
 from utils.async_clock import AsyncClock
 
@@ -14,15 +14,14 @@ from utils.async_clock import AsyncClock
 
 # Bugs:
 # TODO: fix why current wave is off by one
-# TODO: fix collision logic for bullets
 # TODO: make bullets shoot a little in front of enemy so they hit more likely
 
 class TowerDefense():
     def __init__(self):
         self.running = True
         self.clock = AsyncClock(fps=60)
-        self.enemy_sprites = pygame.sprite.Group()
         self.tower_sprites = pygame.sprite.Group()
+        self.enemy_sprites = pygame.sprite.Group()
         self.bullet_sprites = pygame.sprite.Group()
         self.spawn_timers = []
         self.cost = 100
@@ -42,6 +41,16 @@ class TowerDefense():
                 enemy.kill()
                 return
 
+    def bullet_collision(self):
+        collision_sprites = pygame.sprite.groupcollide(self.bullet_sprites, self.enemy_sprites, False, False, pygame.sprite.collide_mask)
+        for bullet, enemies in collision_sprites.items():
+            for enemy in enemies:
+                enemy.health -= bullet.damage
+                bullet.bullet_impact(bullet, enemy)
+                if enemy.health <= 0:
+                    enemy.kill()
+                    self.money += 1
+
     def spawn_enemy(self, color):
         if color == 'green':
             Green(self.enemy_sprites)
@@ -51,7 +60,7 @@ class TowerDefense():
             Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
-        Cannon_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
+        Machinegun_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
         self.spawn_timers = []
@@ -108,7 +117,7 @@ class TowerDefense():
         while self.running:
             dt = await self.clock.tick() / 1000
             self.handle_events()
-            # self.update_bullets()
+            self.bullet_collision()
             self.check_enemies_reached_end()
             for spawn_timer in self.spawn_timers:
                 spawn_timer.update()

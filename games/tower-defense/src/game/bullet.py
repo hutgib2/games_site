@@ -15,6 +15,10 @@ class Bullet(pygame.sprite.Sprite):
         self.image = pygame.transform.rotozoom(self.image, angle, 1)
         self.rect = self.image.get_frect(center = self.pos)
     
+    # Used for Polymorphism to reduce duplication
+    def bullet_impact(self, bullet, enemy):
+        bullet.kill()
+
     def update(self, dt):
         self.pos[0] += self.direction[0] * self.speed * dt
         self.pos[1] += self.direction[1] * self.speed * dt
@@ -23,18 +27,6 @@ class Bullet(pygame.sprite.Sprite):
             self.kill()
 
         screen.blit(self.image, self.rect)
-            
-        # collision logic should be in td.py
-        # for enemy in self.enemy_sprites:
-        #     dist = math.hypot(bullet.pos[0] - enemy.pos[0], bullet.pos[1] - enemy.pos[1])
-        #     if dist < 32:
-        #         enemy.health -= bullet.damage
-        #         if bullet in self.bullet_sprites:
-        #             bullet.kill()
-        #         if enemy.health <= 0:
-        #             enemy.kill()
-        #             self.money += 1
-        #         break
 
 class Mg_bullet(Bullet):
     def __init__(self, pos, direction, damage, groups):
