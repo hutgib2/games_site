@@ -17,8 +17,8 @@ class Enemy(Sprite):
         self.animation_speed = 8
         self.rect = self.image.get_frect(center = self.pos)
         self.reached_end = False
-        self.health = 1
-        self.speed = 1
+        self.health = None
+        self.speed = None
         self.target = 1
 
     def animate(self, dt):

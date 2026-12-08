@@ -1,6 +1,6 @@
 from game.enemy import Blue, Green, Orange
 from game.settings import *
-from game.tower import Missilelauncher_base
+from game.tower import Cannon_base
 from utils.async_clock import AsyncClock
 from utils.timer import Timer
 
@@ -16,7 +16,7 @@ from utils.timer import Timer
 # TODO: fix why current wave is off by one
 # TODO: make bullets shoot a little in front of enemy so they hit more likely
 
-class TowerDefense():
+class TowerDefense:
     def __init__(self):
         self.running = True
         self.clock = AsyncClock(fps=60)
@@ -52,17 +52,15 @@ class TowerDefense():
                     self.money += 1
 
     def spawn_enemy(self, color):
-        Orange(self.enemy_sprites)
-
-        # if color == 'green':
-        #     Green(self.enemy_sprites)
-        # elif color == 'orange':
-        #     Orange(self.enemy_sprites)
-        # elif color == 'blue':
-        #     Blue(self.enemy_sprites)
+        if color == 'green':
+            Green(self.enemy_sprites)
+        elif color == 'orange':
+            Orange(self.enemy_sprites)
+        elif color == 'blue':
+            Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
-        Missilelauncher_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
+        Cannon_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
         self.spawn_timers = []

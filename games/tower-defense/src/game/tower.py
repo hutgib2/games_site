@@ -23,8 +23,9 @@ class Tower(pygame.sprite.Sprite):
         if not self.target:
             return
 
-        offset = self.target.pos - self.pos
-        # normalize() raises on a zero vector, so guard against the enemy being exactly on the tower
+        # offset = self.target.pos - self.pos
+        offset = (self.target.pos + self.target.direction * self.target.speed * 0.3) - self.pos
+
         self.direction = offset.normalize() if offset else pygame.Vector2()
 
     def rotate(self):
@@ -46,7 +47,6 @@ class Tower(pygame.sprite.Sprite):
     def fire(self):
         if not self.target or not self.direction:
             return
-        # self.direction is already the normalised tower -> target vector
         self.shoot(self.direction)
 
     def shoot(self, direction):
