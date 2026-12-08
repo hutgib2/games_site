@@ -1,30 +1,29 @@
 from game.settings import *
-from game.surfs import BULLET_SURFS, EXPLOSION_FRAMES
-from math import atan2, degrees
 from game.sprite import Sprite
+from game.surfs import BULLET_SURFS, EXPLOSION_FRAMES
+
 
 class Bullet(Sprite):
     def __init__(self, pos, direction, damage, groups):
         super().__init__(groups)
-        self.pos = pos
-        self.direction = direction
+        self.pos = pygame.Vector2(pos)
+        self.direction = pygame.Vector2(direction)
         self.damage = damage
         self.speed = None
 
     def rotate(self):
-        angle = degrees(atan2(-self.direction[1], self.direction[0])) - 90
+        angle = -self.direction.as_polar()[1] - 90
         self.image = pygame.transform.rotozoom(self.image, angle, 1)
         self.rect = self.image.get_frect(center = self.pos)
-    
+
     # Used for Polymorphism to reduce duplication
     def impact(self):
         self.kill()
 
     def update(self, dt):
-        self.pos[0] += self.direction[0] * self.speed * dt
-        self.pos[1] += self.direction[1] * self.speed * dt
-        self.rect = self.image.get_frect(center = self.pos)
-        if self.pos[0] < 0 or self.pos[0] > WINDOW_WIDTH or self.pos[1] < 0 or self.pos[1] > WINDOW_HEIGHT:
+        self.pos += self.direction * self.speed * dt
+        self.rect.center = self.pos
+        if not (0 <= self.pos.x <= WINDOW_WIDTH and 0 <= self.pos.y <= WINDOW_HEIGHT):
             self.kill()
 
 class Mg_bullet(Bullet):

@@ -3,6 +3,10 @@ import pygame
 pygame.init()
 WINDOW_WIDTH, WINDOW_HEIGHT = 1920, 1080
 screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+
+# screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+# WINDOW_WIDTH, WINDOW_HEIGHT = screen.get_size()
+
 pygame.display.set_caption(('Tower Defense'))
 
 WAY_POINTS = [

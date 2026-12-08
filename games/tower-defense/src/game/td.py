@@ -1,9 +1,8 @@
-import math
+from game.enemy import Blue, Green, Orange
 from game.settings import *
-from game.enemy import Green, Orange, Blue
 from game.tower import Missilelauncher_base
-from utils.timer import Timer
 from utils.async_clock import AsyncClock
+from utils.timer import Timer
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game (done)
@@ -16,10 +15,6 @@ from utils.async_clock import AsyncClock
 # Bugs:
 # TODO: fix why current wave is off by one
 # TODO: make bullets shoot a little in front of enemy so they hit more likely
-
-# Task: make missiles explode on contact
-# look at how we did this in VS for the mine or the flamegun
-# use that as starter code and try to make JUST the missile explode on contact
 
 class TowerDefense():
     def __init__(self):
@@ -57,12 +52,14 @@ class TowerDefense():
                     self.money += 1
 
     def spawn_enemy(self, color):
-        if color == 'green':
-            Green(self.enemy_sprites)
-        elif color == 'orange':
-            Orange(self.enemy_sprites)
-        elif color == 'blue':
-            Blue(self.enemy_sprites)
+        Orange(self.enemy_sprites)
+
+        # if color == 'green':
+        #     Green(self.enemy_sprites)
+        # elif color == 'orange':
+        #     Orange(self.enemy_sprites)
+        # elif color == 'blue':
+        #     Blue(self.enemy_sprites)
 
     def spawn_tower(self, pos):
         Missilelauncher_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
@@ -110,13 +107,13 @@ class TowerDefense():
             if event.type == pygame.QUIT:
                 self.running = False
             if event.type == pygame.MOUSEBUTTONDOWN and self.building:
-                mx, my = pygame.mouse.get_pos()
-                if WINDOW_WIDTH - 750 <= mx <= WINDOW_WIDTH - 250 and 20 <= my <= 120:
+                mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
+                if pygame.Rect(WINDOW_WIDTH - 750, 20, 500, 100).collidepoint(mouse_pos):
                     self.building = False
                     self.wave_complete = False
                     self.start_wave()
                 elif self.money >= self.cost:
-                    self.spawn_tower([mx, my])
+                    self.spawn_tower(mouse_pos)
                     self.money -= self.cost
                     self.cost += 10
 
