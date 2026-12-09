@@ -4,7 +4,8 @@ from game.settings import *
 from game.tower import Machinegun_base
 from utils.async_clock import AsyncClock
 from utils.timer import Timer
-from game.surfs import MAPS
+from game.surfs import MAPS, LIFE_SURF
+from game.textSprite import TextSprite
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game (done)
@@ -93,10 +94,20 @@ class TowerDefense:
             screen.blit(font.render(f'place tower: ${self.cost}', True, (255, 220, 0)), (33*WINDOW_WIDTH / 55, WINDOW_HEIGHT / 8))
    
     def draw_display(self):
-        font = pygame.font.SysFont(None, 128)
-        screen.blit(font.render(f"money: ${self.money}", True, (255,255,255)), (16, 16))
-        screen.blit(font.render(f"current wave: {self.current_wave}", True, (255,255,255)), (16, 256))
-        screen.blit(font.render(f"lives: {self.lives}", True, (255,255,255)), (16, 136))
+        top_offset = 50
+        left_offset = 128
+        spacing = 90
+        font = pygame.font.Font('assets/fonts/Oswald-SemiBold.ttf', int(64))
+        # Drawing Lives
+        for i in range(self.lives):
+            life_rect = LIFE_SURF.get_frect(center = (left_offset + (i * spacing), top_offset))
+            screen.blit(LIFE_SURF, life_rect)
+        self.money_text = TextSprite(f"${self.money}", (left_offset, top_offset+spacing), '#85BB65', 64, ())
+        self.wave_text = TextSprite(f"wave: {self.current_wave}", (left_offset, top_offset+2*spacing), '#FFFFFF', 64, ())
+        self.money_text.update()
+        self.wave_text.update()
+        # screen.blit(font.render(f"${self.money}", True, '#85BB65'), money_rect)
+        # screen.blit(font.render(f"current wave: {self.current_wave}", True, (255,255,255)), (left_offset, top_offset+2*spacing))
 
     def draw_game(self):
         screen.fill((0, 0, 0))

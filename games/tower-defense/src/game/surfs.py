@@ -14,3 +14,5 @@ EXPLOSION_FRAMES = load_images('assets', 'images', 'explosion', scale=0.1)
 MAPS = {
     'mine': load_image('assets', 'maps', 'mine.png', scale=1)
 }
+
+LIFE_SURF = load_image("assets", "images", "life.png", scale=1/4)
