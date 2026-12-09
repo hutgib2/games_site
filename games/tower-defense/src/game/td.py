@@ -1,8 +1,10 @@
+import pytmx
 from game.enemy import Blue, Green, Orange
 from game.settings import *
 from game.tower import Cannon_base
 from utils.async_clock import AsyncClock
 from utils.timer import Timer
+from game.surfs import MAPS
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game (done)
@@ -30,6 +32,20 @@ class TowerDefense:
         self.current_wave = 0
         self.building = True
         self.wave_complete = False
+        self.waypoints = self.load_waypoints('assets/maps/td_mine.tmx', 'Path')
+        pprint(self.waypoints)
+  
+    def load_waypoints(self, tmx_path, path_name):
+        tmx = pytmx.load_pygame(tmx_path)
+        layer = tmx.get_layer_by_name(path_name)
+
+        # Polyline version: points are relative to the object's x/y
+        obj = layer[0]
+        return [(obj.x + px, obj.y + py) for px, py in obj.points]
+
+        # Points version, if you used individual markers:
+        # objs = sorted(layer, key=lambda o: o.properties['order'])
+        # return [(o.x, o.y) for o in objs]
 
     def check_enemies_reached_end(self):
         for enemy in self.enemy_sprites:
@@ -52,12 +68,14 @@ class TowerDefense:
                     self.money += 1
 
     def spawn_enemy(self, color):
+        # Orange(self.enemy_sprites)
         if color == 'green':
-            Green(self.enemy_sprites)
+            Green(self.waypoints, self.enemy_sprites)
         elif color == 'orange':
-            Orange(self.enemy_sprites)
+            Orange(self.waypoints, self.enemy_sprites)
         elif color == 'blue':
-            Blue(self.enemy_sprites)
+            Blue(self.waypoints, self.enemy_sprites)
+        print('Enemy')
 
     def spawn_tower(self, pos):
         Cannon_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
@@ -97,8 +115,10 @@ class TowerDefense:
         pygame.display.update()
 
     def draw_map(self):
-        for i in range(len(WAY_POINTS)-1):
-            pygame.draw.line(screen, (0, 255, 255), WAY_POINTS[i], WAY_POINTS[i+1], 64)
+        # for i in range(len(WAY_POINTS)-1):
+        #     pygame.draw.line(screen, (0, 255, 255), WAY_POINTS[i], WAY_POINTS[i+1], 64)
+        screen.blit(MAPS['mine'])
+        pass
 
     def handle_events(self):
         for event in pygame.event.get():
