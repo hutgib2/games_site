@@ -1,7 +1,7 @@
 import pytmx
 from game.enemy import Blue, Green, Orange
 from game.settings import *
-from game.tower import Cannon_base
+from game.tower import Machinegun_base
 from utils.async_clock import AsyncClock
 from utils.timer import Timer
 from game.surfs import MAPS
@@ -33,7 +33,6 @@ class TowerDefense:
         self.building = True
         self.wave_complete = False
         self.waypoints = self.load_waypoints('assets/maps/td_mine.tmx', 'Path')
-        pprint(self.waypoints)
   
     def load_waypoints(self, tmx_path, path_name):
         tmx = pytmx.load_pygame(tmx_path)
@@ -41,7 +40,7 @@ class TowerDefense:
 
         # Polyline version: points are relative to the object's x/y
         obj = layer[0]
-        return [(obj.x + px, obj.y + py) for px, py in obj.points]
+        return [(x, y) for x, y in obj.points]
 
         # Points version, if you used individual markers:
         # objs = sorted(layer, key=lambda o: o.properties['order'])
@@ -68,17 +67,15 @@ class TowerDefense:
                     self.money += 1
 
     def spawn_enemy(self, color):
-        # Orange(self.enemy_sprites)
         if color == 'green':
             Green(self.waypoints, self.enemy_sprites)
         elif color == 'orange':
             Orange(self.waypoints, self.enemy_sprites)
         elif color == 'blue':
             Blue(self.waypoints, self.enemy_sprites)
-        print('Enemy')
 
     def spawn_tower(self, pos):
-        Cannon_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
+        Machinegun_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
         self.spawn_timers = []
