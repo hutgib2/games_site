@@ -124,16 +124,16 @@ class TowerDefense:
                 self.spawn_timers.append(Timer(1000, lambda color: self.spawn_enemy(), repeat=spawn_count, autostart=True))
 
     def draw_display(self):
-        top_offset = 50
-        left_offset = 128
-        spacing = 90
+        top_offset = 20
+        left_offset = 40
+        spacing = 80
         # Drawing Lives
         for i in range(self.lives):
-            life_rect = LIFE_SURF.get_frect(center = (left_offset + (i * spacing), top_offset))
+            life_rect = LIFE_SURF.get_frect(topleft = (left_offset + (i * spacing), top_offset))
             screen.blit(LIFE_SURF, life_rect)
         
-        self.money_text = TextSprite(f"${self.money}", (left_offset, top_offset+spacing), '#85BB65', 64, ())
-        self.wave_text = TextSprite(f"wave: {self.current_wave}", (left_offset, top_offset+2*spacing), '#FFFFFF', 64, ())
+        self.money_text = TextSprite(f"${self.money}", (left_offset, top_offset+spacing), '#85BB65', 64, (), anchor='topleft')
+        self.wave_text = TextSprite(f"wave: {self.current_wave}", (left_offset, top_offset+2*spacing), '#FFFFFF', 64, (), anchor='topleft')
         self.money_text.update()
         self.wave_text.update()
 
