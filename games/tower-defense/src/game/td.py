@@ -4,7 +4,8 @@ from game.settings import *
 from game.tower import Machinegun_base
 from utils.async_clock import AsyncClock
 from utils.timer import Timer
-from game.surfs import MAPS, LIFE_SURF
+from game.surfs import MAPS, LIFE_SURF, START_WAVE_SURF, BUTTON_SURF
+from game.button import InteractiveButton
 from game.textSprite import TextSprite
 
 # TODO: reorganise the code into classes (done)
@@ -19,6 +20,15 @@ from game.textSprite import TextSprite
 # TODO: fix why current wave is off by one
 # TODO: make bullets shoot a little in front of enemy so they hit more likely
 
+# TASK:
+# we need a way to pay for a specific tower and then place only that
+# create 3 InteractiveButtons, one for each tower (done)
+# display the price underneath each button (done)
+# if the player doesnt have enough money, the button is deactivated
+# when they get enough, it activates and then can buy that tower
+
+# when the button is clicked, the player spends money and can place a tower
+
 class TowerDefense:
     def __init__(self):
         self.running = True
@@ -26,6 +36,8 @@ class TowerDefense:
         self.tower_sprites = pygame.sprite.Group()
         self.enemy_sprites = pygame.sprite.Group()
         self.bullet_sprites = pygame.sprite.Group()
+        self.button_sprites = pygame.sprite.Group()
+        self.text_sprites = pygame.sprite.Group()
         self.spawn_timers = []
         self.cost = 100
         self.money = 100
@@ -34,7 +46,28 @@ class TowerDefense:
         self.building = True
         self.wave_complete = False
         self.waypoints = self.load_waypoints('assets/maps/td_mine.tmx', 'Path')
-  
+
+        self.prices = {
+            'mg': 100,
+            'cannon': 100,
+            'missile': 200,
+        }
+        
+        InteractiveButton(START_WAVE_SURF, (WINDOW_WIDTH / 1.15, WINDOW_HEIGHT / 16), (360, 92), '#FFFFFF', self.button_sprites, self.start_wave)
+        
+        # tower buttons
+        x_pos = WINDOW_WIDTH / 8
+        spacing = 400
+        self.tower_buttons = {}
+        for i, tower in enumerate(['mg', 'cannon', 'missile']):
+            self.tower_buttons[tower] = InteractiveButton(BUTTON_SURF, (x_pos + i * spacing, WINDOW_HEIGHT / 1.15), (360, 92), '#FFFFFF', self.button_sprites, lambda t=tower: self.place_tower(t), text=tower.title())        
+            TextSprite(f"${self.prices[tower]}", (x_pos + i * spacing, WINDOW_HEIGHT / 1.05), (255, 220, 0), 64, self.text_sprites)
+        
+    # Task: add multiple paths
+    # 1. add another polyline in Tiled
+    # 2. change this function to load a list of paths
+    # 3. when spawning an enemy, make a choice of which waypoints it will follow
+
     def load_waypoints(self, tmx_path, path_name):
         tmx = pytmx.load_pygame(tmx_path)
         layer = tmx.get_layer_by_name(path_name)
@@ -46,6 +79,9 @@ class TowerDefense:
         # Points version, if you used individual markers:
         # objs = sorted(layer, key=lambda o: o.properties['order'])
         # return [(o.x, o.y) for o in objs]
+
+    def place_tower(self, type):
+        print(type)
 
     def check_enemies_reached_end(self):
         for enemy in self.enemy_sprites:
@@ -79,69 +115,67 @@ class TowerDefense:
         Machinegun_base(pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites)
 
     def start_wave(self):
+        self.building = False
+        self.wave_complete = False
         self.spawn_timers = []
         for color in ['green', 'blue', 'orange']:
             if self.current_wave >= START_ROUND[color]:
                 spawn_count = (self.current_wave-START_ROUND[color]) * 5
-                self.spawn_timers.append(Timer(1000, lambda c=color: self.spawn_enemy(c), repeat=spawn_count, autostart=True))
+                self.spawn_timers.append(Timer(1000, lambda color: self.spawn_enemy(), repeat=spawn_count, autostart=True))
 
-    def draw_build_phase(self):
-        if self.building:
-            font = pygame.font.SysFont(None, 128)
-            text_pos = (3*WINDOW_WIDTH / 4, WINDOW_HEIGHT / 32)
-            pygame.draw.rect(screen, (0, 80, 180), (text_pos[0] - WINDOW_WIDTH / 100, text_pos[1], WINDOW_WIDTH / 4, WINDOW_HEIGHT / 12))
-            screen.blit(font.render('start wave', True, (255, 255, 255)), (text_pos[0], text_pos[1]))
-            screen.blit(font.render(f'place tower: ${self.cost}', True, (255, 220, 0)), (33*WINDOW_WIDTH / 55, WINDOW_HEIGHT / 8))
-   
     def draw_display(self):
         top_offset = 50
         left_offset = 128
         spacing = 90
-        font = pygame.font.Font('assets/fonts/Oswald-SemiBold.ttf', int(64))
         # Drawing Lives
         for i in range(self.lives):
             life_rect = LIFE_SURF.get_frect(center = (left_offset + (i * spacing), top_offset))
             screen.blit(LIFE_SURF, life_rect)
+        
         self.money_text = TextSprite(f"${self.money}", (left_offset, top_offset+spacing), '#85BB65', 64, ())
         self.wave_text = TextSprite(f"wave: {self.current_wave}", (left_offset, top_offset+2*spacing), '#FFFFFF', 64, ())
         self.money_text.update()
         self.wave_text.update()
-        # screen.blit(font.render(f"${self.money}", True, '#85BB65'), money_rect)
-        # screen.blit(font.render(f"current wave: {self.current_wave}", True, (255,255,255)), (left_offset, top_offset+2*spacing))
 
     def draw_game(self):
         screen.fill((0, 0, 0))
         self.draw_map()
         self.draw_display()
-        self.draw_build_phase()
         for tower in self.tower_sprites:
             tower.draw()
         for enemy in self.enemy_sprites:
             enemy.draw()
         for bullet in self.bullet_sprites:
             bullet.draw()
+            
+        self.button_sprites.update()
+        self.text_sprites.update()
         pygame.display.update()
 
     def draw_map(self):
-        # for i in range(len(WAY_POINTS)-1):
-        #     pygame.draw.line(screen, (0, 255, 255), WAY_POINTS[i], WAY_POINTS[i+1], 64)
         screen.blit(MAPS['mine'])
-        pass
 
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
             if event.type == pygame.MOUSEBUTTONDOWN and self.building:
-                mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
-                if pygame.Rect(WINDOW_WIDTH - 750, 20, 500, 100).collidepoint(mouse_pos):
-                    self.building = False
-                    self.wave_complete = False
-                    self.start_wave()
-                elif self.money >= self.cost:
-                    self.spawn_tower(mouse_pos)
-                    self.money -= self.cost
-                    self.cost += 10
+                for button in self.button_sprites:
+                    button.handle_event(event)
+                # if self.money >= self.cost:
+                #     mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
+                #     self.spawn_tower(mouse_pos)
+                #     self.money -= self.cost
+                #     self.cost += 10
+
+    def check_tower_buttons(self):
+        # we want to check the buttons, and if the players money is 
+        # sufficient to buy the button, we activate it
+        for tower in ['mg', 'cannon', 'missile']:
+            if self.money >= self.prices[tower]:
+                self.tower_buttons[tower].reactivate()
+            else:
+                self.tower_buttons[tower].deactivate()
 
     async def run(self):
         while self.running:
@@ -152,6 +186,7 @@ class TowerDefense:
             self.bullet_sprites.update(dt)
             self.bullet_collision()
             self.check_enemies_reached_end()
+            self.check_tower_buttons()
             for spawn_timer in self.spawn_timers:
                 spawn_timer.update()
             if len(self.enemy_sprites) == 0 and not self.wave_complete:

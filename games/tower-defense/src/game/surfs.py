@@ -16,3 +16,7 @@ MAPS = {
 }
 
 LIFE_SURF = load_image("assets", "images", "life.png", scale=1/4)
+
+START_WAVE_SURF = load_image('assets', 'images', 'start_wave.png')
+
+BUTTON_SURF = load_image('assets', 'images', 'button.png')

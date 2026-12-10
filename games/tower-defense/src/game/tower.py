@@ -67,7 +67,7 @@ class Machinegun_base(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 8
         self.damage = 1
-        self.type = 'base'
+        self.level = 'base'
         self.image = TOWER_SURFS['mg']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -82,7 +82,7 @@ class Machinegun_mid(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 6
         self.damage = 2
-        self.type = 'mid'
+        self.level = 'mid'
         self.image = TOWER_SURFS['mg2']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -97,7 +97,7 @@ class Machinegun_max(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 4
         self.damage = 3
-        self.type = 'max'
+        self.level = 'max'
         self.image = TOWER_SURFS['mg3']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -112,7 +112,7 @@ class Cannon_base(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 4
         self.damage = 2
-        self.type = 'base'
+        self.level = 'base'
         self.image = TOWER_SURFS['cannon']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -127,7 +127,7 @@ class Cannon_mid(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 3
         self.damage = 4
-        self.type = 'mid'
+        self.level = 'mid'
         self.image = TOWER_SURFS['cannon2']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -142,7 +142,7 @@ class Cannon_max(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 2
         self.damage = 6
-        self.type = 'max'
+        self.level = 'max'
         self.image = TOWER_SURFS['cannon3']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -157,7 +157,7 @@ class Missilelauncher_base(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 12
         self.damage = 3
-        self.type = 'base'
+        self.level = 'base'
         self.image = TOWER_SURFS['missile_launcher']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -172,7 +172,7 @@ class Missilelauncher_mid(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 9
         self.damage = 6
-        self.type = 'base'
+        self.level = 'base'
         self.image = TOWER_SURFS['missile_launcher2']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
@@ -187,7 +187,7 @@ class Missilelauncher_max(Tower):
         super().__init__(pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 6
         self.damage = 9
-        self.type = 'base'
+        self.level = 'base'
         self.image = TOWER_SURFS['missile_launcher3']
         self.current_image = self.image
         self.rect = self.image.get_frect(center = self.pos)
