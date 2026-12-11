@@ -12,29 +12,12 @@ from game.textSprite import TextSprite
 # TODO: add images to game (done)
 # TODO: add different types of enemy with different stats (done)
 # TODO: add different types of tower (done)
-# TODO: show tower pos before placing
-# TODO: redo the map design
-# TODO: create a menu showing the price of a tower to build and upgrade
+# TODO: show tower pos before placing (done)
+# TODO: redo the map design (done)
 
-# Bugs:
-# TODO: fix why current wave is off by one
-# TODO: make bullets shoot a little in front of enemy so they hit more likely
-
-# TASK:
-# we need a way to pay for a specific tower and then place only that
-# create 3 InteractiveButtons, one for each tower (done)
-# display the price underneath each button (done)
-# if the player doesnt have enough money, the button is deactivated
-# when they get enough, it activates and then can buy that tower
-
-# When the button is clicked：
-# - display semi transparent tower and range at mouse pos until next click
-
-# On next click
-# - deduct the money (done)
-# - spawn tower at mouse position (done)
-# - right click to cancel
-# - stop displaying the preview (done)
+# TODO: handle upgrade of towers
+# TODO: prevent tower placement along path
+# TODO: copy over new utils and check working in game
 
 class TowerDefense:
     def __init__(self):
@@ -173,11 +156,11 @@ class TowerDefense:
             bullet.draw()
 
         if self.game_state == 'place':
-            # draw tower selected type at mouse position
-            surf = TOWER_SURFS[self.selected_type]
+            # make the surface a little transparent
+            surf = TOWER_SURFS[self.selected_type].copy()
+            surf.set_alpha(128)
             rect = surf.get_frect(center=pygame.mouse.get_pos())
             screen.blit(surf, rect)
-            # we need to draw the radius using the dict we just made
             pygame.draw.circle(screen, (100, 100, 100), pygame.mouse.get_pos(), self.ranges[self.selected_type], 2)
         
         self.button_sprites.update()
@@ -196,15 +179,15 @@ class TowerDefense:
                     for button in self.button_sprites:
                         button.handle_event(event)
                 elif self.game_state == 'place':
-                    mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
-                    self.spawn_tower(mouse_pos, self.selected_type)
-                    self.money -= self.cost
+                    if event.button == 1:
+                        mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
+                        self.spawn_tower(mouse_pos, self.selected_type)
+                        self.money -= self.cost
                     self.game_state = 'build'
                     self.selected_type = None
+                        
 
     def check_tower_buttons(self):
-        # we want to check the buttons, and if the players money is 
-        # sufficient to buy the button, we activate it
         for tower in ['mg', 'cannon', 'missile']:
             if self.money >= self.prices[tower]:
                 self.tower_buttons[tower].reactivate()
