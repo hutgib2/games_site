@@ -7,6 +7,7 @@ from utils.timer import Timer
 from game.surfs import MAPS, LIFE_SURF, BUTTON_SURF, TOWER_SURFS
 from game.button import InteractiveButton
 from game.textSprite import TextSprite
+from random import choice
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game (done)
@@ -36,7 +37,7 @@ class TowerDefense:
         self.selected_type = None
         
         self.game_state = 'build' # defend || build || place
-        self.waypoints = self.load_waypoints('assets/maps/td_mine.tmx', 'Path')
+        self.load_waypoints('assets/maps/td_mine.tmx', 'Path')
 
         self.prices = {
             'mg': 100,
@@ -69,10 +70,10 @@ class TowerDefense:
     def load_waypoints(self, tmx_path, path_name):
         tmx = pytmx.load_pygame(tmx_path)
         layer = tmx.get_layer_by_name(path_name)
-
+        self.paths = []
         # Polyline version: points are relative to the object's x/y
-        obj = layer[0]
-        return [(x, y) for x, y in obj.points]
+        for path in layer:
+            self.paths.append([(x, y) for x, y in path.points])
 
     def select_tower(self, type):
         print(type)
@@ -106,11 +107,11 @@ class TowerDefense:
         if self.game_state != 'defend':
             return
         if color == 'green':
-            Green(self.waypoints, self.enemy_sprites)
+            Green(choice(self.paths), self.enemy_sprites)
         elif color == 'orange':
-            Orange(self.waypoints, self.enemy_sprites)
+            Orange(choice(self.paths), self.enemy_sprites)
         elif color == 'blue':
-            Blue(self.waypoints, self.enemy_sprites)
+            Blue(choice(self.paths), self.enemy_sprites)
 
     def spawn_tower(self, pos, type):
         if type == 'mg':
