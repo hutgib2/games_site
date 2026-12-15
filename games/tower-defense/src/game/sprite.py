@@ -12,8 +12,3 @@ class CollisionSprite(pygame.sprite.Sprite):
         super().__init__(groups)
         self.image = surf
         self.rect = self.image.get_frect(topleft = pos)
-
-class Point(pygame.sprite.Sprite):
-    def __init__(self, pos):
-        super().__init__()
-        self.rect = pygame.Rect(pos, (1, 1))
