@@ -4,7 +4,7 @@ from game.settings import *
 from game.tower import Machinegun_base, Cannon_base, Missilelauncher_base
 from utils.async_clock import AsyncClock
 from utils.timer import Timer
-from game.surfs import MAPS, LIFE_SURF, START_WAVE_SURF, BUTTON_SURF, TOWER_SURFS
+from game.surfs import MAPS, LIFE_SURF, BUTTON_SURF, TOWER_SURFS
 from game.button import InteractiveButton
 from game.textSprite import TextSprite
 
@@ -51,14 +51,14 @@ class TowerDefense:
             'missile': WINDOW_WIDTH / 12,
         }
         
-        InteractiveButton(START_WAVE_SURF, (WINDOW_WIDTH / 1.15, WINDOW_HEIGHT / 16), (360, 92), '#FFFFFF', self.button_sprites, self.start_wave)
+        InteractiveButton(BUTTON_SURF, (WINDOW_WIDTH / 1.15, WINDOW_HEIGHT / 16), (291, 100), '#FFFFFF', self.button_sprites, self.start_wave, 'Start wave')
         
         # tower buttons
         x_pos = WINDOW_WIDTH / 8
         spacing = 400
         self.tower_buttons = {}
         for i, tower in enumerate(['mg', 'cannon', 'missile']):
-            self.tower_buttons[tower] = InteractiveButton(BUTTON_SURF, (x_pos + i * spacing, WINDOW_HEIGHT / 1.15), (360, 92), '#FFFFFF', self.button_sprites, lambda t=tower: self.select_tower(t), text=tower.title())        
+            self.tower_buttons[tower] = InteractiveButton(BUTTON_SURF, (x_pos + i * spacing, WINDOW_HEIGHT / 1.15), (291, 100), '#FFFFFF', self.button_sprites, lambda t=tower: self.select_tower(t), text=tower.title())        
             TextSprite(f"${self.prices[tower]}", (x_pos + i * spacing, WINDOW_HEIGHT / 1.05), (255, 220, 0), 64, self.text_sprites)
 
     # Task: add multiple paths
