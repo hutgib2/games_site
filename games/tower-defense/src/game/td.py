@@ -1,7 +1,10 @@
+from random import choice
+
 import pytmx
 from game.enemy import Blue, Green, Orange
 from game.settings import *
-from game.surfs import BUTTON_SURF, LIFE_SURF, MAPS
+from game.sprite import CollisionSprite
+from game.surfs import BUTTON_SURF, LIFE_SURF, MAPS, TOWER_SURFS
 from game.tower import Cannon_base, Machinegun_base, Missilelauncher_base
 from utils.async_clock import AsyncClock
 from utils.button import InteractiveButton
