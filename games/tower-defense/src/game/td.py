@@ -7,6 +7,7 @@ from utils.timer import Timer
 from game.surfs import MAPS, LIFE_SURF, BUTTON_SURF, TOWER_SURFS
 from game.button import InteractiveButton
 from game.textSprite import TextSprite
+from game.sprite import Point, CollisionSprite
 from random import choice
 
 # TODO: reorganise the code into classes (done)
@@ -29,6 +30,7 @@ class TowerDefense:
         self.bullet_sprites = pygame.sprite.Group()
         self.button_sprites = pygame.sprite.Group()
         self.text_sprites = pygame.sprite.Group()
+        self.boundary_sprites = pygame.sprite.Group()
         self.spawn_timers = []
         self.cost = 100
         self.money = 100
@@ -37,7 +39,12 @@ class TowerDefense:
         self.selected_type = None
         
         self.game_state = 'build' # defend || build || place
-        self.load_waypoints('assets/maps/td_mine.tmx', 'Path')
+        self.load_map('assets/maps/td_mine.tmx')
+
+        # Task: add boundary to game
+        # - look at how we load collision in the surviving vampire
+        # we need a group of boundary sprites
+        # we want to block the placement of a tower if it collides with a boundary sprite
 
         self.prices = {
             'mg': 100,
@@ -62,21 +69,16 @@ class TowerDefense:
             self.tower_buttons[tower] = InteractiveButton(BUTTON_SURF, (x_pos + i * spacing, WINDOW_HEIGHT / 1.15), (291, 100), '#FFFFFF', self.button_sprites, lambda t=tower: self.select_tower(t), text=tower.title())        
             TextSprite(f"${self.prices[tower]}", (x_pos + i * spacing, WINDOW_HEIGHT / 1.05), (255, 220, 0), 64, self.text_sprites)
 
-    # Task: add multiple paths
-    # 1. add another polyline in Tiled
-    # 2. change this function to load a list of paths
-    # 3. when spawning an enemy, make a choice of which waypoints it will follow
-
-    def load_waypoints(self, tmx_path, path_name):
+    def load_map(self, tmx_path):
         tmx = pytmx.load_pygame(tmx_path)
-        layer = tmx.get_layer_by_name(path_name)
         self.paths = []
-        # Polyline version: points are relative to the object's x/y
-        for path in layer:
+        for path in tmx.get_layer_by_name('Paths'):
             self.paths.append([(x, y) for x, y in path.points])
+        for boundary in tmx.get_layer_by_name('Bounds'):
+            CollisionSprite((boundary.x, boundary.y), pygame.Surface((boundary.width, boundary.height)), self.boundary_sprites)
+                
 
     def select_tower(self, type):
-        print(type)
         self.game_state = 'place'
         self.selected_type = type
 
@@ -103,7 +105,6 @@ class TowerDefense:
                         self.game_state = 'build'
 
     def spawn_enemy(self, color):
-        print('spawn enemy')
         if self.game_state != 'defend':
             return
         if color == 'green':
@@ -182,8 +183,10 @@ class TowerDefense:
                 elif self.game_state == 'place':
                     if event.button == 1:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
-                        self.spawn_tower(mouse_pos, self.selected_type)
-                        self.money -= self.cost
+                        # rect = pygame.Rect(mouse_pos, (1,1))
+                        if pygame.sprite.spritecollideany(Point(pygame.mouse.get_pos()), self.boundary_sprites) == None:
+                            self.spawn_tower(mouse_pos, self.selected_type)
+                            self.money -= self.cost
                     self.game_state = 'build'
                     self.selected_type = None
                         
