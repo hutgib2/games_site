@@ -59,7 +59,7 @@ class TowerDefense:
             'missile': WINDOW_WIDTH / 12,
         }
         
-        InteractiveButton(BUTTON_SURF, (WINDOW_WIDTH / 1.15, WINDOW_HEIGHT / 16), (291, 100), '#FFFFFF', self.button_sprites, self.start_wave, 'Start wave')
+        self.start_button = InteractiveButton(BUTTON_SURF, (WINDOW_WIDTH / 1.15, WINDOW_HEIGHT / 16), (291, 100), '#FFFFFF', self.button_sprites, self.start_wave, 'Start wave')
         
         # tower buttons
         x_pos = WINDOW_WIDTH / 8
@@ -103,6 +103,7 @@ class TowerDefense:
                     self.money += 1
                     if len(self.enemy_sprites) == 0 and self.game_state == 'defend':
                         self.game_state = 'build'
+                        self.start_button.reactivate()
 
     def spawn_enemy(self, color):
         if self.game_state != 'defend':
@@ -130,7 +131,8 @@ class TowerDefense:
             if self.current_wave >= START_ROUND[color]:
                 spawn_count = (self.current_wave-START_ROUND[color]) * 5
                 self.spawn_timers.append(Timer(1000, lambda c=color: self.spawn_enemy(c), repeat=spawn_count, autostart=True))
-
+        self.start_button.deactivate()
+        
     def draw_display(self):
         top_offset = 50
         left_offset = 128
@@ -184,9 +186,9 @@ class TowerDefense:
                     if event.button == 1:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
                         # rect = pygame.Rect(mouse_pos, (1,1))
-                        if pygame.sprite.spritecollideany(Point(pygame.mouse.get_pos()), self.boundary_sprites) == None:
-                            self.spawn_tower(mouse_pos, self.selected_type)
-                            self.money -= self.cost
+                        # if pygame.sprite.spritecollideany(Point(pygame.mouse.get_pos()), self.boundary_sprites) == None:
+                        self.spawn_tower(mouse_pos, self.selected_type)
+                        self.money -= self.cost
                     self.game_state = 'build'
                     self.selected_type = None
                         
