@@ -1,7 +1,8 @@
+import asyncio
+
 from game.settings import *
 from game.td import TowerDefense
-from game.textSprite import TextSprite
-import asyncio
+from utils.textSprite import TextSprite
 
 
 class Menu:

@@ -3,7 +3,7 @@ import math
 from game.bullet import Cannon_bullet, Mg_bullet, Missile
 from game.settings import *
 from game.surfs import TOWER_SURFS
-from utils.timer import Timer
+from game.timer import Timer
 
 
 class Tower(pygame.sprite.Sprite):

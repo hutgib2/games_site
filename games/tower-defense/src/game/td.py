@@ -5,11 +5,11 @@ from game.enemy import Blue, Green, Orange
 from game.settings import *
 from game.sprite import CollisionSprite
 from game.surfs import BUTTON_SURF, LIFE_SURF, MAPS, TOWER_SURFS
+from game.timer import Timer
 from game.tower import Cannon_base, Machinegun_base, Missilelauncher_base
 from utils.async_clock import AsyncClock
 from utils.button import InteractiveButton
 from utils.textSprite import TextSprite
-from utils.timer import Timer
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game (done)
@@ -145,7 +145,7 @@ class TowerDefense:
         
     def draw_display(self):
         top_offset = 50
-        left_offset = 128
+        left_offset = 50
         spacing = 90
 
         # Drawing Lives

@@ -1,11 +1,16 @@
+import math
+
 import pygame
 
+# THIS IS NOT THE SAME AS UTILS.TIMER
 
 class Timer:
     def __init__(self, duration, func=None, repeat=1, autostart=False):
         self.duration = duration
         self.func = func
         self.repeat = repeat  # total number of runs, math.inf = forever
+        if repeat is True:
+            self.repeat = math.inf # TODO: # backwards compatibility: old Timer used repeat=True for "forever"
         self.runs = 0
         self.start_time = 0
         self.active = False
