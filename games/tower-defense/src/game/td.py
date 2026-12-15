@@ -1,12 +1,12 @@
 import pytmx
 from game.enemy import Blue, Green, Orange
 from game.settings import *
+from game.surfs import BUTTON_SURF, LIFE_SURF, MAPS, START_WAVE_SURF
 from game.tower import Machinegun_base
 from utils.async_clock import AsyncClock
+from utils.button import InteractiveButton
+from utils.textSprite import TextSprite
 from utils.timer import Timer
-from game.surfs import MAPS, LIFE_SURF, START_WAVE_SURF, BUTTON_SURF
-from game.button import InteractiveButton
-from game.textSprite import TextSprite
 
 # TODO: reorganise the code into classes (done)
 # TODO: add images to game (done)
@@ -71,14 +71,10 @@ class TowerDefense:
     def load_waypoints(self, tmx_path, path_name):
         tmx = pytmx.load_pygame(tmx_path)
         layer = tmx.get_layer_by_name(path_name)
-
-        # Polyline version: points are relative to the object's x/y
-        obj = layer[0]
-        return [(x, y) for x, y in obj.points]
-
-        # Points version, if you used individual markers:
-        # objs = sorted(layer, key=lambda o: o.properties['order'])
-        # return [(o.x, o.y) for o in objs]
+        self.paths = []
+        
+        for path in layer:
+            self.paths.append([(x, y) for x, y in obj.points])
 
     def place_tower(self, type):
         print(type)
@@ -92,6 +88,15 @@ class TowerDefense:
                     self.running = False
                 enemy.kill()
                 return
+
+    def check_tower_buttons(self):
+        # we want to check the buttons, and if the players money is 
+        # sufficient to buy the button, we activate it
+        for tower in ['mg', 'cannon', 'missile']:
+            if self.money >= self.prices[tower]:
+                self.tower_buttons[tower].reactivate()
+            else:
+                self.tower_buttons[tower].deactivate()
 
     def bullet_collision(self):
         collision_sprites = pygame.sprite.groupcollide(self.bullet_sprites, self.enemy_sprites, False, False, pygame.sprite.collide_mask)
@@ -157,7 +162,7 @@ class TowerDefense:
 
     def handle_events(self):
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
+            if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                 self.running = False
             if event.type == pygame.MOUSEBUTTONDOWN and self.building:
                 for button in self.button_sprites:
@@ -167,15 +172,6 @@ class TowerDefense:
                 #     self.spawn_tower(mouse_pos)
                 #     self.money -= self.cost
                 #     self.cost += 10
-
-    def check_tower_buttons(self):
-        # we want to check the buttons, and if the players money is 
-        # sufficient to buy the button, we activate it
-        for tower in ['mg', 'cannon', 'missile']:
-            if self.money >= self.prices[tower]:
-                self.tower_buttons[tower].reactivate()
-            else:
-                self.tower_buttons[tower].deactivate()
 
     async def run(self):
         while self.running:
