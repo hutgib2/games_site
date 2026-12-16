@@ -17,10 +17,10 @@ from utils.textSprite import TextSprite
 # TODO: add different types of tower (done)
 # TODO: show tower pos before placing (done)
 # TODO: redo the map design (done)
+# TODO: prevent tower placement along path (done)
+# TODO: copy over new utils and check working in game (done)
 
 # TODO: handle upgrade of towers
-# TODO: prevent tower placement along path
-# TODO: copy over new utils and check working in game
 
 
 class TowerDefense:
@@ -205,15 +205,15 @@ class TowerDefense:
     def spawn_tower(self, pos, type):
         if type == "mg":
             Machinegun_base(
-                pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
+                TOWER_SURFS['mg'], pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
             )
         elif type == "cannon":
             Cannon_base(
-                pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
+                TOWER_SURFS['cannon'], pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
             )
         elif type == "missile":
             Missilelauncher_base(
-                pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
+                TOWER_SURFS['missile_launcher'], pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
             )
 
     def start_wave(self):
@@ -275,6 +275,22 @@ class TowerDefense:
         mask.set_alpha(128)
         return mask
 
+    def draw_tower_preview(self):
+        mouse_pos = pygame.mouse.get_pos()
+        surf = TOWER_SURFS[self.selected_type].copy()
+        if self.point_out_of_bounds(mouse_pos):
+            surf = self.create_red_mask(surf)
+        surf.set_alpha(128)
+        rect = surf.get_frect(center=mouse_pos)
+        screen.blit(surf, rect)
+        pygame.draw.circle(
+            screen,
+            (100, 100, 100),
+            mouse_pos,
+            self.ranges[self.selected_type],
+            2,
+        )
+
     def draw_game(self):
         screen.fill((0, 0, 0))
         self.draw_map()
@@ -287,20 +303,7 @@ class TowerDefense:
             bullet.draw()
 
         if self.game_state == "place":
-            mouse_pos = pygame.mouse.get_pos()
-            surf = TOWER_SURFS[self.selected_type].copy()
-            if self.point_out_of_bounds(mouse_pos):
-                surf = self.create_red_mask(surf)
-            surf.set_alpha(128)
-            rect = surf.get_frect(center=mouse_pos)
-            screen.blit(surf, rect)
-            pygame.draw.circle(
-                screen,
-                (100, 100, 100),
-                mouse_pos,
-                self.ranges[self.selected_type],
-                2,
-            )
+            self.draw_tower_preview()
 
         self.button_sprites.update()
         self.text_sprites.update()

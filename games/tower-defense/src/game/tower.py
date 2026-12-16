@@ -5,9 +5,13 @@ from game.settings import *
 from game.surfs import TOWER_SURFS
 from game.timer import Timer
 
+# Task: Make the tower clickable
+# 1. Read button.py and workout how we make it look clickable by changing the image on hover
+# 2. Implement a similiar logic in a tower.py file
+# 3. Determine how to detect clicks and display popup when tower is clicked
 
 class Tower(pygame.sprite.Sprite):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(groups)
         self.pos = pygame.Vector2(pos)
         self.direction = pygame.Vector2()
@@ -15,11 +19,15 @@ class Tower(pygame.sprite.Sprite):
         self.bullet_sprites = bullet_sprites
         self.stand_surf = TOWER_SURFS["stand"]
         self.stand_rect = self.stand_surf.get_frect(center=self.pos)
-        self.image = None
-        self.current_image = None
+        self.stand_hover = self.stand_surf.copy()
+        self.stand_hover.set_alpha(128)
+        self.image = surf
+        self.current_image = surf
+        self.rect = self.image.get_frect(center=self.pos)
         self.target = None
         self.radius_color = (100, 100, 100)
         self.shoot_timer = None
+        self.level = 'base'
 
     def get_direction(self):
         self.target = self.get_target()
@@ -61,9 +69,15 @@ class Tower(pygame.sprite.Sprite):
         pass
 
     def draw(self):
-        screen.blit(self.stand_surf, self.stand_rect)
-        screen.blit(self.image, self.rect)
         pygame.draw.circle(screen, self.radius_color, self.pos, self.range, 2)
+        if self.rect.collidepoint(pygame.mouse.get_pos()):
+            image_hover = self.image.copy()
+            image_hover.set_alpha(128)
+            screen.blit(self.stand_hover, self.stand_rect)
+            screen.blit(image_hover, self.rect)
+        else:
+            screen.blit(self.stand_surf, self.stand_rect)
+            screen.blit(self.image, self.rect)
 
     def update(self):
         self.get_direction()
@@ -72,14 +86,11 @@ class Tower(pygame.sprite.Sprite):
 
 
 class Machinegun_base(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 8
         self.damage = 1
         self.level = "base"
-        self.image = TOWER_SURFS["mg"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 500
         self.shoot_timer = Timer(
             self.shoot_cooldown, self.fire, repeat=math.inf, autostart=True
@@ -90,14 +101,11 @@ class Machinegun_base(Tower):
 
 
 class Machinegun_mid(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 6
         self.damage = 2
         self.level = "mid"
-        self.image = TOWER_SURFS["mg2"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 250
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
@@ -106,14 +114,11 @@ class Machinegun_mid(Tower):
 
 
 class Machinegun_max(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 4
         self.damage = 3
         self.level = "max"
-        self.image = TOWER_SURFS["mg3"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 125
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
@@ -122,14 +127,11 @@ class Machinegun_max(Tower):
 
 
 class Cannon_base(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 4
         self.damage = 2
         self.level = "base"
-        self.image = TOWER_SURFS["cannon"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 1500
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
@@ -138,14 +140,11 @@ class Cannon_base(Tower):
 
 
 class Cannon_mid(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 3
         self.damage = 4
         self.level = "mid"
-        self.image = TOWER_SURFS["cannon2"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 1125
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
@@ -154,14 +153,11 @@ class Cannon_mid(Tower):
 
 
 class Cannon_max(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 2
         self.damage = 6
         self.level = "max"
-        self.image = TOWER_SURFS["cannon3"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 750
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
@@ -170,14 +166,11 @@ class Cannon_max(Tower):
 
 
 class Missilelauncher_base(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 12
         self.damage = 3
         self.level = "base"
-        self.image = TOWER_SURFS["missile_launcher"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
         self.shoot_cooldown = 1200
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf, autostart=True)
 
@@ -186,14 +179,11 @@ class Missilelauncher_base(Tower):
 
 
 class Missilelauncher_mid(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 9
         self.damage = 6
-        self.level = "base"
-        self.image = TOWER_SURFS["missile_launcher2"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
+        self.level = "mid"
         self.shoot_cooldown = 700
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
@@ -202,14 +192,11 @@ class Missilelauncher_mid(Tower):
 
 
 class Missilelauncher_max(Tower):
-    def __init__(self, pos, enemy_sprites, bullet_sprites, groups):
-        super().__init__(pos, enemy_sprites, bullet_sprites, groups)
+    def __init__(self, surf, pos, enemy_sprites, bullet_sprites, groups):
+        super().__init__(surf, pos, enemy_sprites, bullet_sprites, groups)
         self.range = WINDOW_WIDTH / 6
         self.damage = 9
-        self.level = "base"
-        self.image = TOWER_SURFS["missile_launcher3"]
-        self.current_image = self.image
-        self.rect = self.image.get_frect(center=self.pos)
+        self.level = "max"
         self.shoot_cooldown = 400
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 

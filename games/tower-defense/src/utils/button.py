@@ -1,7 +1,6 @@
 import pygame
 from utils.textSprite import TextSprite
 
-
 class Button(pygame.sprite.Sprite):
     def __init__(self, surf, pos, size, text_color, groups, text="", anchor="center"):
         super().__init__(groups)
