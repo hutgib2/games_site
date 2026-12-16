@@ -296,7 +296,7 @@ class TowerDefense:
         self.draw_map()
         self.draw_display()
         for tower in self.tower_sprites:
-            tower.draw()
+            tower.draw(self.game_state)
         for enemy in self.enemy_sprites:
             enemy.draw()
         for bullet in self.bullet_sprites:
@@ -325,6 +325,8 @@ class TowerDefense:
                 if self.game_state == "build":
                     for button in self.button_sprites:
                         button.handle_event(event)
+                    for tower in self.tower_sprites:
+                        tower.handle_click(event)
                 elif self.game_state == "place":
                     if event.button == 1:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())

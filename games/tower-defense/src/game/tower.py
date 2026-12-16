@@ -68,9 +68,9 @@ class Tower(pygame.sprite.Sprite):
     def shoot(self, direction):
         pass
 
-    def draw(self):
+    def draw(self, game_state):
         pygame.draw.circle(screen, self.radius_color, self.pos, self.range, 2)
-        if self.rect.collidepoint(pygame.mouse.get_pos()):
+        if self.rect.collidepoint(pygame.mouse.get_pos()) and game_state == 'build':
             image_hover = self.image.copy()
             image_hover.set_alpha(128)
             screen.blit(self.stand_hover, self.stand_rect)
@@ -78,6 +78,15 @@ class Tower(pygame.sprite.Sprite):
         else:
             screen.blit(self.stand_surf, self.stand_rect)
             screen.blit(self.image, self.rect)
+    
+    def handle_click(self, event):
+        if (
+            event.type == pygame.MOUSEBUTTONDOWN
+            and event.button == 1
+            and self.rect.collidepoint(event.pos)
+        ):
+            # self.is_clicked()
+            print('clicked')
 
     def update(self):
         self.get_direction()
