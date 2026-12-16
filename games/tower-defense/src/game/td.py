@@ -264,6 +264,17 @@ class TowerDefense:
         self.money_text.update()
         self.wave_text.update()
 
+    def create_red_mask(self, surf):
+        mask = pygame.mask.from_surface(surf).to_surface()
+        mask.set_colorkey('black')
+        for x in range(mask.get_width()):
+            for y in range(mask.get_height()):
+                color = mask.get_at((x, y))
+                if color == (255, 255, 255):
+                    mask.set_at((x, y), (175, 0, 0))
+        mask.set_alpha(128)
+        return mask
+
     def draw_game(self):
         screen.fill((0, 0, 0))
         self.draw_map()
@@ -276,15 +287,17 @@ class TowerDefense:
             bullet.draw()
 
         if self.game_state == "place":
-            # make the surface a little transparent
+            mouse_pos = pygame.mouse.get_pos()
             surf = TOWER_SURFS[self.selected_type].copy()
+            if self.point_out_of_bounds(mouse_pos):
+                surf = self.create_red_mask(surf)
             surf.set_alpha(128)
-            rect = surf.get_frect(center=pygame.mouse.get_pos())
+            rect = surf.get_frect(center=mouse_pos)
             screen.blit(surf, rect)
             pygame.draw.circle(
                 screen,
                 (100, 100, 100),
-                pygame.mouse.get_pos(),
+                mouse_pos,
                 self.ranges[self.selected_type],
                 2,
             )
@@ -297,7 +310,7 @@ class TowerDefense:
         screen.blit(MAPS["mine"])
         
         # uncomment for debugging only
-        screen.blit(self.bounds_overlay, (0, 0))
+        # screen.blit(self.bounds_overlay, (0, 0))
 
     def handle_events(self):
         for event in pygame.event.get():
