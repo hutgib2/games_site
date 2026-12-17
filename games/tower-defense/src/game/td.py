@@ -6,7 +6,7 @@ from game.enemy import Blue, Green, Orange
 from game.settings import *
 from game.surfs import BUTTON_SURF, LIFE_SURF, MAPS, TOWER_SURFS
 from game.timer import Timer
-from game.tower import Cannon_base, Machinegun_base, Missilelauncher_base
+from game.tower import Cannon_base, Machinegun_base, Missilelauncher_base, TOWER_PRICES
 from utils.async_clock import AsyncClock
 from utils.button import InteractiveButton
 from utils.textSprite import TextSprite
@@ -19,12 +19,11 @@ from utils.textSprite import TextSprite
 # TODO: redo the map design (done)
 # TODO: prevent tower placement along path (done)
 # TODO: copy over new utils and check working in game (done)
+# TODO: make enemy spawn cooldown slightly faster after every wave (done)
 
 # TODO: handle upgrade of towers
-# TODO: make enemy spawn cooldown slightly faster after every wave
 # TODO: add more maps maybe?
 # TODO: fix maths for shooting slightly in front of enemies
-
 
 class TowerDefense:
     def __init__(self):
@@ -37,7 +36,6 @@ class TowerDefense:
         self.text_sprites = pygame.sprite.Group()
         self.boundary_sprites = pygame.sprite.Group()
         self.spawn_timers = []
-        self.cost = 100
         self.money = 100
         self.spawn_rate = 1000
         self.lives = 3
@@ -51,12 +49,6 @@ class TowerDefense:
         # - look at how we load collision in the surviving vampire
         # we need a group of boundary sprites
         # we want to block the placement of a tower if it collides with a boundary sprite
-
-        self.prices = {
-            "mg": 100,
-            "cannon": 100,
-            "missile": 200,
-        }
 
         # TODO: SSOT for ranges
         self.ranges = {
@@ -90,30 +82,12 @@ class TowerDefense:
                 text=tower.title(),
             )
             TextSprite(
-                f"${self.prices[tower]}",
+                f"${TOWER_PRICES[tower]}",
                 (x_pos + i * spacing, WINDOW_HEIGHT / 1.05),
-                (255, 220, 0),
+                (255, 200, 0),
                 64,
                 self.text_sprites,
             )
-
-    # def load_map(self, tmx_path):
-    #     tmx = pytmx.load_pygame(tmx_path)
-    #     self.paths = []
-    #     for path in tmx.get_layer_by_name("Paths"):
-    #         self.paths.append([(x, y) for x, y in path.points])
-
-    #     # one surface the size of the map, with every boundary shape drawn on it
-    #     map_size = (tmx.width * tmx.tilewidth, tmx.height * tmx.tileheight)
-    #     bounds_surf = pygame.Surface(map_size, pygame.SRCALPHA)
-    #     for obj in tmx.get_layer_by_name("Bounds"):
-    #         pygame.draw.polygon(bounds_surf, (255, 255, 255, 255), list(obj.as_points))
-
-    #     self.bounds_mask = pygame.mask.from_surface(bounds_surf)
-    #     for obj in tmx.get_layer_by_name("Bounds"):
-    #         print(obj.name, "points:", getattr(obj, "points", None),
-    #             "ellipse:", getattr(obj, "ellipse", None),
-    #             "size:", obj.width, obj.height, "rot:", obj.rotation)
         
 
     def load_map(self, tmx_path):
@@ -172,7 +146,7 @@ class TowerDefense:
         # we want to check the buttons, and if the players money is
         # sufficient to buy the button, we activate it
         for tower in ["mg", "cannon", "missile"]:
-            if self.money >= self.prices[tower]:
+            if self.money >= TOWER_PRICES[tower]:
                 self.tower_buttons[tower].reactivate()
             else:
                 self.tower_buttons[tower].deactivate()
@@ -217,7 +191,7 @@ class TowerDefense:
             )
         elif type == "missile":
             Missilelauncher_base(
-                TOWER_SURFS['missile_launcher'], pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
+                TOWER_SURFS['missile'], pos, self.enemy_sprites, self.bullet_sprites, self.tower_sprites
             )
 
     def start_wave(self):
@@ -337,7 +311,7 @@ class TowerDefense:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
                         if not self.point_out_of_bounds(mouse_pos):
                             self.spawn_tower(mouse_pos, self.selected_type)
-                            self.money -= self.cost
+                            self.money -= TOWER_PRICES[self.selected_type]
                     self.game_state = "build"
                     self.selected_type = None
 
