@@ -21,6 +21,9 @@ from utils.textSprite import TextSprite
 # TODO: copy over new utils and check working in game (done)
 
 # TODO: handle upgrade of towers
+# TODO: make enemy spawn cooldown slightly faster after every wave
+# TODO: add more maps maybe?
+# TODO: fix maths for shooting slightly in front of enemies
 
 
 class TowerDefense:
@@ -36,6 +39,7 @@ class TowerDefense:
         self.spawn_timers = []
         self.cost = 100
         self.money = 100
+        self.spawn_rate = 1000
         self.lives = 3
         self.current_wave = 0
         self.selected_type = None
@@ -218,6 +222,7 @@ class TowerDefense:
 
     def start_wave(self):
         self.current_wave += 1
+        self.spawn_rate *= 0.98
         self.game_state = "defend"
         self.spawn_timers = []
         for color in ["green", "blue", "orange"]:
@@ -225,7 +230,7 @@ class TowerDefense:
                 spawn_count = (self.current_wave - START_ROUND[color]) * 5
                 self.spawn_timers.append(
                     Timer(
-                        1000,
+                        self.spawn_rate,
                         lambda c=color: self.spawn_enemy(c),
                         repeat=spawn_count,
                         autostart=True,
