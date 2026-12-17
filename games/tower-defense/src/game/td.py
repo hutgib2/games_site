@@ -305,7 +305,14 @@ class TowerDefense:
                     for button in self.button_sprites:
                         button.handle_event(event)
                     for tower in self.tower_sprites:
-                        tower.handle_click(event)
+                        # tower.handle_click(event)
+                        if (
+                            event.button == 1
+                            and tower.rect.collidepoint(event.pos)
+                            and tower.upgrade_type != None
+                            and self.money >= TOWER_PRICES[tower.upgrade_type]
+                        ):
+                            print('upgrade')
                 elif self.game_state == "place":
                     if event.button == 1:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())

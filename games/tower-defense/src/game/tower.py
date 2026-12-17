@@ -40,6 +40,7 @@ class Tower(pygame.sprite.Sprite):
         self.target = None
         self.radius_color = (100, 100, 100)
         self.shoot_timer = None
+        self.upgrade_type = None
 
     def get_direction(self):
         self.target = self.get_target()
@@ -82,12 +83,12 @@ class Tower(pygame.sprite.Sprite):
 
     def draw(self, game_state):
         pygame.draw.circle(screen, self.radius_color, self.pos, self.range, 2)
-        if self.rect.collidepoint(pygame.mouse.get_pos()) and game_state == 'build':
+        if self.rect.collidepoint(pygame.mouse.get_pos()) and game_state == 'build' and self.upgrade_type != None:
             image_hover = self.image.copy()
             image_hover.set_alpha(128)
             screen.blit(self.stand_hover, self.stand_rect)
             screen.blit(image_hover, self.rect)
-            self.upgrade_text = TextSprite(f"upgrade?\ncost: ${TOWER_PRICES[self.type]}", self.pos + pygame.Vector2(50, -50), (255, 200, 0), 32, (), anchor='bottomleft')
+            self.upgrade_text = TextSprite(f"upgrade?\ncost: ${TOWER_PRICES[self.upgrade_type]}", self.pos + pygame.Vector2(50, -50), (255, 200, 0), 32, (), anchor='bottomleft')
             screen.blit(self.upgrade_text.image, self.upgrade_text.rect)
         else:
             screen.blit(self.stand_surf, self.stand_rect)
@@ -114,6 +115,7 @@ class Machinegun_base(Tower):
         self.range = WINDOW_WIDTH / 8
         self.damage = 1
         self.type = 'mg'
+        self.upgrade_type = 'mg2'
         self.shoot_cooldown = 500
         self.shoot_timer = Timer(
             self.shoot_cooldown, self.fire, repeat=math.inf, autostart=True
@@ -130,6 +132,7 @@ class Machinegun_mid(Tower):
         self.damage = 2
         self.shoot_cooldown = 250
         self.type = 'mg2'
+        self.upgrade_type = 'mg3'
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
     def shoot(self, direction):
@@ -156,6 +159,7 @@ class Cannon_base(Tower):
         self.damage = 2
         self.shoot_cooldown = 1500
         self.type = 'cannon'
+        self.upgrade_type = 'cannon2'
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
     def shoot(self, direction):
@@ -169,6 +173,7 @@ class Cannon_mid(Tower):
         self.damage = 4
         self.shoot_cooldown = 1125
         self.type = 'cannon2'
+        self.upgrade_type = 'cannon3'
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
     def shoot(self, direction):
@@ -195,6 +200,7 @@ class Missilelauncher_base(Tower):
         self.damage = 3
         self.shoot_cooldown = 1200
         self.type = 'missile'
+        self.upgrade_type = 'missile2'
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf, autostart=True)
 
     def shoot(self, direction):
@@ -208,6 +214,7 @@ class Missilelauncher_mid(Tower):
         self.damage = 6
         self.shoot_cooldown = 700
         self.type = 'missile2'
+        self.upgrade_type = 'missile3'
         self.shoot_timer = Timer(self.shoot_cooldown, self.fire, repeat=math.inf,  autostart=True)
 
     def shoot(self, direction):
