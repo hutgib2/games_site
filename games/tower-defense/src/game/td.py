@@ -56,25 +56,29 @@ class TowerDefense:
             "cannon": WINDOW_WIDTH / 4,
             "missile": WINDOW_WIDTH / 12,
         }
+        self.x_offset = 50
+        self.y_offset = 50
+        self.spacing = 90
 
         self.start_button = InteractiveButton(
             BUTTON_SURF,
-            (WINDOW_WIDTH / 1.15, WINDOW_HEIGHT / 16),
+            (WINDOW_WIDTH - self.x_offset, self.y_offset + self.spacing),
             (291, 100),
             "#FFFFFF",
             self.button_sprites,
             self.start_wave,
             "Start wave",
+            anchor='topright'
         )
 
         # tower buttons
         x_pos = WINDOW_WIDTH / 8
-        spacing = 400
+        button_spacing = 400
         self.tower_buttons = {}
         for i, tower in enumerate(["mg", "cannon", "missile"]):
             self.tower_buttons[tower] = InteractiveButton(
                 BUTTON_SURF,
-                (x_pos + i * spacing, WINDOW_HEIGHT / 1.15),
+                (x_pos + i * button_spacing, WINDOW_HEIGHT / 1.15),
                 (291, 100),
                 "#FFFFFF",
                 self.button_sprites,
@@ -83,7 +87,7 @@ class TowerDefense:
             )
             TextSprite(
                 f"${TOWER_PRICES[tower]}",
-                (x_pos + i * spacing, WINDOW_HEIGHT / 1.05),
+                (x_pos + i * button_spacing, WINDOW_HEIGHT / 1.05),
                 (255, 200, 0),
                 64,
                 self.text_sprites,
@@ -213,20 +217,17 @@ class TowerDefense:
         self.start_button.deactivate()
 
     def draw_display(self):
-        top_offset = 50
-        left_offset = 50
-        spacing = 90
 
         # Drawing Lives
         for i in range(self.lives):
             life_rect = LIFE_SURF.get_frect(
-                topleft=(left_offset + (i * spacing), top_offset)
+                topleft=(self.x_offset + (i * self.spacing), self.y_offset)
             )
             screen.blit(LIFE_SURF, life_rect)
 
         self.money_text = TextSprite(
             f"${self.money}",
-            (left_offset, top_offset + spacing),
+            (self.x_offset, self.y_offset + self.spacing),
             "#85BB65",
             64,
             (),
@@ -234,11 +235,11 @@ class TowerDefense:
         )
         self.wave_text = TextSprite(
             f"wave: {self.current_wave}",
-            (left_offset, top_offset + 2 * spacing),
+            (WINDOW_WIDTH - self.x_offset, self.y_offset),
             "#FFFFFF",
             64,
             (),
-            anchor="topleft",
+            anchor="topright",
         )
         self.money_text.update()
         self.wave_text.update()
