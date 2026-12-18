@@ -20,13 +20,21 @@ from utils.textSprite import TextSprite
 # TODO: prevent tower placement along path (done)
 # TODO: copy over new utils and check working in game (done)
 # TODO: make enemy spawn cooldown slightly faster after every wave (done)
+# TODO: handle upgrade of towers (done)
 
-# TODO: handle upgrade of towers
 # TODO: add more maps maybe?
 # TODO: fix maths for shooting slightly in front of enemies
 # TODO: fix missile launcher too OP as does damage on every frame
+# TODO: prevent placement of tower on top of tower
 
-# Task: handle the upgrading of towers when a player clicks on them
+# HOMEWORK:
+# 1. create at least 2 more maps, in tiled add the path lines and boundary polygons
+# 
+# 2. Create a list of creative / special / unique additions to the game
+#   - add a red enemy who spawns in the middle of the map and is twice as powerful as orange
+#   - have blue give a shield that gives 1 hp to any fellow enemy who touches it
+#   - have orange and everyone near it be immune to all damage for the first 3 seconds after it spawns
+
 
 class TowerDefense:
     def __init__(self):
@@ -242,7 +250,7 @@ class TowerDefense:
     def draw_tower_preview(self):
         mouse_pos = pygame.mouse.get_pos()
         surf = TOWER_SURFS[self.selected_type].copy()
-        if self.point_out_of_bounds(mouse_pos):
+        if self.point_out_of_bounds(mouse_pos) or self.collides_with_tower(mouse_pos):
             surf = self.create_red_mask(surf)
         surf.set_alpha(128)
         rect = surf.get_frect(center=mouse_pos)
@@ -279,6 +287,12 @@ class TowerDefense:
         # uncomment for debugging only
         # screen.blit(self.bounds_overlay, (0, 0))
 
+    def collides_with_tower(self, pos):
+        for tower in self.tower_sprites:
+            if tower.stand_rect.collidepoint(pos):
+                return True
+        return False
+
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT or (
@@ -301,7 +315,7 @@ class TowerDefense:
                 elif self.game_state == "place":
                     if event.button == 1:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
-                        if not self.point_out_of_bounds(mouse_pos):
+                        if not self.point_out_of_bounds(mouse_pos) and not self.collides_with_tower(mouse_pos):
                             self.spawn_tower(mouse_pos, self.selected_type)
                             self.money -= TOWER_STATS[self.selected_type][0]['cost']
                     self.game_state = "build"
