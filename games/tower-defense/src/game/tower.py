@@ -180,22 +180,22 @@ class Tower(pygame.sprite.Sprite):
         if (
             self.rect.collidepoint(pygame.mouse.get_pos())
             and game_state == "build"
-            and self.upgrade_cost is not None
         ):
             pygame.draw.circle(screen, self.radius_color, self.pos, self.range, 2)
             image_hover = self.image.copy()
             image_hover.set_alpha(128)
             screen.blit(self.stand_hover, self.stand_rect)
             screen.blit(image_hover, self.rect)
-            self.upgrade_text = TextSprite(
-                f"upgrade?\ncost: ${self.upgrade_cost}",
-                self.pos + pygame.Vector2(50, -50),
-                (255, 200, 0),
-                32,
-                (),
-                anchor="bottomleft",
-            )
-            screen.blit(self.upgrade_text.image, self.upgrade_text.rect)
+            if self.upgrade_cost is not None:
+                self.upgrade_text = TextSprite(
+                    f"upgrade?\ncost: ${self.upgrade_cost}",
+                    self.pos + pygame.Vector2(50, -50),
+                    (255, 200, 0),
+                    32,
+                    (),
+                    anchor="bottomleft",
+                )
+                screen.blit(self.upgrade_text.image, self.upgrade_text.rect)
         else:
             screen.blit(self.stand_surf, self.stand_rect)
             screen.blit(self.image, self.rect)

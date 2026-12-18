@@ -33,7 +33,7 @@ class TowerDefense:
         self.running = True
         self.clock = AsyncClock(fps=60)
         self.spawn_timers = []
-        self.money = 1000
+        self.money = 10000
         self.spawn_rate = 1000
         self.lives = 3
         self.current_wave = 0
@@ -290,8 +290,14 @@ class TowerDefense:
                     for button in self.button_sprites:
                         button.handle_event(event)
                     for tower in self.tower_sprites:
-                        # tower.handle_click(event)
-                        pass
+                        if (
+                            tower.rect.collidepoint(pygame.mouse.get_pos()) 
+                            and tower.upgrade_cost is not None 
+                            and tower.upgrade_cost <= self.money
+                        ):
+                            self.money -= tower.upgrade_cost
+                            tower.upgrade_tower()
+
                 elif self.game_state == "place":
                     if event.button == 1:
                         mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
