@@ -44,7 +44,7 @@ class TowerDefense:
         self.money = 100
         self.spawn_rate = 1000
         self.lives = 3
-        self.current_wave = 1
+        self.current_wave = 0
         self.selected_type = None
 
         self.tower_sprites = pygame.sprite.Group()
