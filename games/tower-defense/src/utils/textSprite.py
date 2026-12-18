@@ -1,6 +1,5 @@
 import pygame
 
-
 class TextSprite(pygame.sprite.Sprite):
     def __init__(self, text, pos, color, size, groups, anchor='center'):
         super().__init__(groups)
