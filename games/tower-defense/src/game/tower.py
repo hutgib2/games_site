@@ -144,7 +144,7 @@ class Tower(pygame.sprite.Sprite):
 
         # offset = self.target.pos - self.pos
         offset = (
-            self.target.pos + self.target.direction * self.target.speed * 0.3
+            self.target.pos + self.target.direction * self.target.speed
         ) - self.pos
 
         self.direction = offset.normalize() if offset else pygame.Vector2()

@@ -21,11 +21,11 @@ from utils.textSprite import TextSprite
 # TODO: copy over new utils and check working in game (done)
 # TODO: make enemy spawn cooldown slightly faster after every wave (done)
 # TODO: handle upgrade of towers (done)
+# TODO: prevent placement of tower on top of tower (done)
 
-# TODO: add more maps maybe?
-# TODO: fix maths for shooting slightly in front of enemies
+# TODO: add more maps 
+# TODO: fix maths for shooting slightly in front of enemies (need to refactor bullet classes to match tower setup)
 # TODO: fix missile launcher too OP as does damage on every frame
-# TODO: prevent placement of tower on top of tower
 
 # HOMEWORK:
 # 1. create at least 2 more maps, in tiled add the path lines and boundary polygons
@@ -41,10 +41,10 @@ class TowerDefense:
         self.running = True
         self.clock = AsyncClock(fps=60)
         self.spawn_timers = []
-        self.money = 10000
+        self.money = 100
         self.spawn_rate = 1000
         self.lives = 3
-        self.current_wave = 0
+        self.current_wave = 1
         self.selected_type = None
 
         self.tower_sprites = pygame.sprite.Group()
@@ -311,6 +311,7 @@ class TowerDefense:
                         ):
                             self.money -= tower.upgrade_cost
                             tower.upgrade_tower()
+                            break
 
                 elif self.game_state == "place":
                     if event.button == 1:
