@@ -22,22 +22,15 @@ from utils.textSprite import TextSprite
 # TODO: make enemy spawn cooldown slightly faster after every wave (done)
 # TODO: handle upgrade of towers (done)
 # TODO: prevent placement of tower on top of tower (done)
+# TODO: add more maps (done)
+# TODO: fix maths for shooting slightly in front of enemies (done)
 
-# TODO: add more maps 
-# TODO: fix maths for shooting slightly in front of enemies (need to refactor bullet classes to match tower setup)
 # TODO: fix missile launcher too OP as does damage on every frame
 
 # HOMEWORK: Create a list of creative / special / unique additions to the game
 #   - add a red enemy who spawns in the middle of the map and is twice as powerful as orange
 #   - have blue give a shield that gives 1 hp to any fellow enemy who touches it
 #   - have orange and everyone near it be immune to all damage for the first 3 seconds after it spawns
-
-# Task: we want to choose a map in the menu
-# - we need an argument for the TowerDefense class that determines the map
-# - you need to change the code slightly so that the map passed as argument is loaded into the game
-
-# - then we need to offer the player a selection of maps to choose from on the menu
-
 
 class TowerDefense:
     def __init__(self, game_map):

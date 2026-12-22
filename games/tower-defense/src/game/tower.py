@@ -1,6 +1,6 @@
 import math
 
-from game.bullet import Cannon_bullet, Mg_bullet, Missile
+from game.bullet import Bullet, BULLET_STATS
 from game.settings import *
 from game.surfs import TOWER_SURFS
 from game.timer import Timer
@@ -15,7 +15,6 @@ TOWER_STATS = {
             "damage": 1,
             "cooldown": 500,
             "image_key": "mg",
-            "bullet": Mg_bullet,
         },
         {
             "cost": 250,
@@ -23,7 +22,6 @@ TOWER_STATS = {
             "damage": 2,
             "cooldown": 250,
             "image_key": "mg2",
-            "bullet": Mg_bullet,
         },
         {
             "cost": 1000,
@@ -31,7 +29,6 @@ TOWER_STATS = {
             "damage": 3,
             "cooldown": 125,
             "image_key": "mg3",
-            "bullet": Mg_bullet,
         },
     ],
     "cannon": [
@@ -41,7 +38,6 @@ TOWER_STATS = {
             "damage": 2,
             "cooldown": 1500,
             "image_key": "cannon",
-            "bullet": Cannon_bullet,
         },
         {
             "cost": 250,
@@ -49,7 +45,6 @@ TOWER_STATS = {
             "damage": 4,
             "cooldown": 1125,
             "image_key": "cannon2",
-            "bullet": Cannon_bullet,
         },
         {
             "cost": 1000,
@@ -57,7 +52,6 @@ TOWER_STATS = {
             "damage": 6,
             "cooldown": 750,
             "image_key": "cannon3",
-            "bullet": Cannon_bullet,
         },
     ],
     "missile_launcher": [
@@ -67,7 +61,6 @@ TOWER_STATS = {
             "damage": 3,
             "cooldown": 1200,
             "image_key": "missile_launcher",
-            "bullet": Missile,
         },
         {
             "cost": 500,
@@ -75,7 +68,6 @@ TOWER_STATS = {
             "damage": 6,
             "cooldown": 700,
             "image_key": "missile_launcher2",
-            "bullet": Missile,
         },
         {
             "cost": 2000,
@@ -83,7 +75,6 @@ TOWER_STATS = {
             "damage": 9,
             "cooldown": 400,
             "image_key": "missile_launcher3",
-            "bullet": Missile,
         },
     ],
 }
@@ -92,6 +83,7 @@ TOWER_STATS = {
 class Tower(pygame.sprite.Sprite):
     def __init__(self, type, pos, enemy_sprites, bullet_sprites, groups):
         super().__init__(groups)
+        self.type = type
         self.pos = pygame.Vector2(pos)
         self.direction = pygame.Vector2()
         self.enemy_sprites = enemy_sprites
@@ -117,7 +109,7 @@ class Tower(pygame.sprite.Sprite):
         self.shoot_timer = Timer(
             self.shoot_cooldown, self.fire, repeat=math.inf, autostart=True
         )
-        self.bullet = stats["bullet"]
+        # self.bullet = stats["bullet"]
         surf = TOWER_SURFS[stats["image_key"]]
         if surf is not self.current_image:
             self.current_image = self.image = surf
@@ -144,7 +136,7 @@ class Tower(pygame.sprite.Sprite):
 
         # offset = self.target.pos - self.pos
         offset = (
-            self.target.pos + self.target.direction * self.target.speed
+            self.target.pos + self.target.direction * self.target.speed / BULLET_STATS[self.type]['speed']
         ) - self.pos
 
         self.direction = offset.normalize() if offset else pygame.Vector2()
@@ -174,7 +166,7 @@ class Tower(pygame.sprite.Sprite):
         self.shoot(self.direction)
 
     def shoot(self, direction):
-        self.bullet(self.pos, direction, self.damage, self.bullet_sprites)
+        Bullet(self.type, self.pos, direction, self.damage, self.bullet_sprites)
 
     def draw(self, game_state):
         if (

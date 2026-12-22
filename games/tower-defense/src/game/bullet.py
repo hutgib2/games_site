@@ -2,14 +2,34 @@ from game.settings import *
 from game.sprite import Sprite
 from game.surfs import BULLET_SURFS, EXPLOSION_FRAMES
 
+BULLET_STATS = {
+    'mg': {
+        'image_key': 'bullet_mg',
+        'speed': 4096
+    },
+    'cannon': {
+        'image_key': 'bullet_cannon',
+        'speed': 2048,
+    },
+    'missile_launcher': {
+        'image_key': 'missile',
+        'speed': 1024
+    },
+}
 
 class Bullet(Sprite):
-    def __init__(self, pos, direction, damage, groups):
+    def __init__(self, type, pos, direction, damage, groups):
         super().__init__(groups)
+        self.type = type
         self.pos = pygame.Vector2(pos)
         self.direction = pygame.Vector2(direction)
         self.damage = damage
-        self.speed = None
+        self.speed = BULLET_STATS[type]['speed']
+
+        self.image = BULLET_SURFS[BULLET_STATS[type]['image_key']]
+        self.rect = self.image.get_frect(center = self.pos)
+        self.rotate()
+        self.groups = groups
 
     def rotate(self):
         angle = -self.direction.as_polar()[1] - 90
@@ -18,6 +38,8 @@ class Bullet(Sprite):
 
     # Used for Polymorphism to reduce duplication
     def impact(self):
+        if self.type == 'missile_launcher':
+            Explosion(self.pos, self.damage, self.groups)
         self.kill()
 
     def update(self, dt):
@@ -25,35 +47,6 @@ class Bullet(Sprite):
         self.rect.center = self.pos
         if not (0 <= self.pos.x <= WINDOW_WIDTH and 0 <= self.pos.y <= WINDOW_HEIGHT):
             self.kill()
-
-class Mg_bullet(Bullet):
-    def __init__(self, pos, direction, damage, groups):
-        super().__init__(pos, direction, damage, groups)
-        self.image = BULLET_SURFS['bullet_mg']
-        self.rect = self.image.get_frect(center = self.pos)
-        self.speed = 2048
-        self.rotate()
-
-class Cannon_bullet(Bullet):
-    def __init__(self, pos, direction, damage, groups):
-        super().__init__(pos, direction, damage, groups)
-        self.image = BULLET_SURFS['bullet_cannon']
-        self.rect = self.image.get_frect(center = self.pos)
-        self.speed = 1024
-        self.rotate()
-
-class Missile(Bullet):
-    def __init__(self, pos, direction, damage, groups):
-        super().__init__(pos, direction, damage, groups)
-        self.image = BULLET_SURFS['missile']
-        self.rect = self.image.get_frect(center = self.pos)
-        self.speed = 512
-        self.rotate()
-        self.groups = groups
-
-    def impact(self):
-        Explosion(self.pos, self.damage, self.groups)
-        self.kill()
 
 class Explosion(Sprite):
     def __init__(self, pos, damage, groups):
