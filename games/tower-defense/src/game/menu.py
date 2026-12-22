@@ -1,9 +1,16 @@
 import asyncio
-
+from utils.button import InteractiveButton
 from game.settings import *
 from game.td import TowerDefense
 from utils.textSprite import TextSprite
+from game.surfs import MAPS
 
+# Task: Map selection
+# make an InteractiveButtons for each map image
+# when the button is clicked, it starts the game with that map
+
+# Extra !
+# make the menu look nicer, e.g. bg color
 
 class Menu:
     def __init__(self):
@@ -13,6 +20,7 @@ class Menu:
         self.running = True
         self.menu_sprites = pygame.sprite.Group()
         self.game_over_sprites = pygame.sprite.Group()
+        self.button_sprites = pygame.sprite.Group()
         self.score = None
         self.text_color = (255, 255, 255)
         self.game_over_color = (128, 0, 0)
@@ -26,24 +34,32 @@ class Menu:
             self.menu_sprites,
         )
         TextSprite(
-            "Press P to play",
-            (WINDOW_WIDTH / 2, WINDOW_HEIGHT / 1.2),
-            self.text_color,
-            self.paragraph_size,
-            (self.menu_sprites, self.game_over_sprites),
-        )
-        TextSprite(
             "Game Over",
             (WINDOW_WIDTH / 2, WINDOW_HEIGHT / 6),
             self.game_over_color,
             self.title_size,
             self.game_over_sprites,
         )
+        # Make a for loop to create the 3 buttons for each map 
+        # on each iteration you need to shift the x pos
+        spacing = WINDOW_WIDTH / 4
+        for i, game_map in enumerate(list(MAPS.keys())):
+            InteractiveButton(
+                MAPS[game_map],
+                (WINDOW_WIDTH / 4 + (i * spacing), WINDOW_HEIGHT / 2),
+                (MAPS[game_map].get_width() / 5, MAPS[game_map].get_height() / 5),
+                '#FFFFFF',
+                self.button_sprites,
+                lambda m=game_map: self.start_game(m)
+            )
+
+    def start_game(self, game_map):
+        self.pending_game = TowerDefense(game_map)
 
     def handle_events(self):
         for event in pygame.event.get():
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
-                self.pending_game = TowerDefense('ice')
+            for button in self.button_sprites:
+                button.handle_event(event)
             if event.type == pygame.QUIT or (
                 event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
             ):
@@ -59,6 +75,7 @@ class Menu:
                 self.score_text.update()
             else:
                 self.menu_sprites.update()
+            self.button_sprites.update()
 
             pygame.display.update()
             await asyncio.sleep(0)
