@@ -147,7 +147,7 @@ class TowerDefense:
         for enemy in self.enemy_sprites:
             if enemy.reached_end:
                 self.lives -= 1
-                self.money += 1
+                # self.money += 1
                 if self.lives <= 0:
                     self.running = False
                 enemy.kill()
@@ -342,3 +342,4 @@ class TowerDefense:
                 spawn_timer.update()
 
             self.draw_game()
+        return self.current_wave
