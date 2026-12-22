@@ -43,7 +43,7 @@ class Menu:
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
-                self.pending_game = TowerDefense()
+                self.pending_game = TowerDefense('ice')
             if event.type == pygame.QUIT or (
                 event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
             ):

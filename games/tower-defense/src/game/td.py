@@ -27,17 +27,20 @@ from utils.textSprite import TextSprite
 # TODO: fix maths for shooting slightly in front of enemies (need to refactor bullet classes to match tower setup)
 # TODO: fix missile launcher too OP as does damage on every frame
 
-# HOMEWORK:
-# 1. create at least 2 more maps, in tiled add the path lines and boundary polygons
-# 
-# 2. Create a list of creative / special / unique additions to the game
+# HOMEWORK: Create a list of creative / special / unique additions to the game
 #   - add a red enemy who spawns in the middle of the map and is twice as powerful as orange
 #   - have blue give a shield that gives 1 hp to any fellow enemy who touches it
 #   - have orange and everyone near it be immune to all damage for the first 3 seconds after it spawns
 
+# Task: we want to choose a map in the menu
+# - we need an argument for the TowerDefense class that determines the map
+# - you need to change the code slightly so that the map passed as argument is loaded into the game
+
+# - then we need to offer the player a selection of maps to choose from on the menu
+
 
 class TowerDefense:
-    def __init__(self):
+    def __init__(self, game_map):
         self.running = True
         self.clock = AsyncClock(fps=60)
         self.spawn_timers = []
@@ -46,6 +49,7 @@ class TowerDefense:
         self.lives = 3
         self.current_wave = 0
         self.selected_type = None
+        self.game_state = "build"  # defend || build || place
 
         self.tower_sprites = pygame.sprite.Group()
         self.enemy_sprites = pygame.sprite.Group()
@@ -53,9 +57,10 @@ class TowerDefense:
         self.button_sprites = pygame.sprite.Group()
         self.text_sprites = pygame.sprite.Group()
         self.boundary_sprites = pygame.sprite.Group()
-
-        self.game_state = "build"  # defend || build || place
-        self.load_map("assets/maps/td_mine.tmx")
+        
+        self.map_image = MAPS[game_map]
+        self.game_map = game_map
+        self.load_map(f"assets/maps/td_{game_map}.tmx")
 
         self.x_offset = 50
         self.y_offset = 50
@@ -282,7 +287,7 @@ class TowerDefense:
         pygame.display.update()
 
     def draw_map(self):
-        screen.blit(MAPS["mine"])
+        screen.blit(self.map_image)
         
         # uncomment for debugging only
         # screen.blit(self.bounds_overlay, (0, 0))
