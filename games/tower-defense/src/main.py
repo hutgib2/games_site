@@ -1,3 +1,9 @@
+# /// script
+# dependencies = [
+#   "pytmx",
+# ]
+# ///
+
 import pygame
 from game.menu import Menu
 import asyncio

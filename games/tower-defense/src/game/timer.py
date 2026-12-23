@@ -11,6 +11,8 @@ class Timer:
         self.repeat = repeat  # total number of runs, math.inf = forever
         if repeat is True:
             self.repeat = math.inf # TODO: # backwards compatibility: old Timer used repeat=True for "forever"
+        elif repeat is None: 
+            self.repeat = 1
         self.runs = 0
         self.start_time = 0
         self.active = False

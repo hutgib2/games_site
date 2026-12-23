@@ -26,11 +26,18 @@ from utils.textSprite import TextSprite
 # TODO: fix maths for shooting slightly in front of enemies (done)
 
 # TODO: fix missile launcher too OP as does damage on every frame
+# TODO: stronger enemies give more money ??
 
 # HOMEWORK: Create a list of creative / special / unique additions to the game
-#   - add a red enemy who spawns in the middle of the map and is twice as powerful as orange
-#   - have blue give a shield that gives 1 hp to any fellow enemy who touches it
-#   - have orange and everyone near it be immune to all damage for the first 3 seconds after it spawns
+#   - Have green give 1 extra hp to any fellow enemy it comes into contact with.
+#   - Have blue give a slight speed boost to any fellow enemy it comes into contact with.
+#   - Have orange and every enemy near it be immune to all damage for the first 3 seconds after it spawns.
+#   - Add a red enemy who spawns in the middle of the map and is twice as powerful as orange with a third pathway after wave 50.
+#   - Have all the green enemies spawn first then start spawning the blue enemies and so on.
+#   - Add unique upgrades like slowing and laser for example that can be dragged to max level towers for $5000.
+#   - Add one last map maybe?
+#   - Add a few more towers like the barracks or spike trap(can only in the path collision) as examples maybe?
+#   - Maybe double the health of all enemies?
 
 class TowerDefense:
     def __init__(self, game_map):

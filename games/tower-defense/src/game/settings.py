@@ -1,5 +1,5 @@
 import pygame
-from rich.pretty import pprint
+# from rich.pretty import pprint
 
 pygame.init()
 WINDOW_WIDTH, WINDOW_HEIGHT = 1920, 1080
